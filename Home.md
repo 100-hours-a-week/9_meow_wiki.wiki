@@ -38,8 +38,8 @@
 | 서재석 | Haebo | 인공지능 | 팀장|
 | 김송희 | Sophie | 인공지능 | - |
 | 박정민 | Timmiy | 인공지능 | - |
-| 이지예 | Jessie | 프론트엔드 | - |
-| 곽동윤 | Steve | 백엔드 | - |
+| 이지예 | Jessie | 풀스택(프론트엔드) | - |
+| 곽동윤 | Steve | 풀스택(백엔드) | - |
 | 김형진 | Terea | 클라우드 | - |
 | 신다혜 | Hannah | 클라우드 | - |
 
@@ -49,7 +49,7 @@
 
 | 분야 | 핵심 기술 스택                                      |
 | ---- | ------------------------------------------------- |
-| FE   | JavaScript, React, (Redux/Zustand/Vuex), (Material UI/Ant Design), Webpack/Vite |
+| FE   | TypeScript, NextJS, Zustand, tailwindCSS |
 | BE   | Python, FastAPI/Django, REST API, (MySQL/PostgreSQL/MongoDB/Redis) |
 | AI   | Python, FastAPI, Langchain, OpenAI API, PyTorch |
 | CL   | AWS, GCP, Terraform, Docker, Kubernetes, Jenkins, ArgoCD, GitHub Actions |
