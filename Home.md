@@ -47,12 +47,12 @@
 
 ## 기술 스택
 
-| 분류 | 기술 |
-|------|------|
-| Frontend | Ex) React, TypeScript |
-| Backend | Ex) Spring Boot |
-| DevOps | Ex) GitHub Actions, Docker, Nginx, AWS |
-| AI | Ex) LangChain, OPENAI API, Hugging Face | 
+| 분야 | 핵심 기술 스택                                      |
+| ---- | ------------------------------------------------- |
+| FE   | JavaScript, React, (Redux/Zustand/Vuex), (Material UI/Ant Design), Webpack/Vite |
+| BE   | Python, FastAPI/Django, REST API, (MySQL/PostgreSQL/MongoDB/Redis) |
+| AI   | Python, FastAPI, Langchain, OpenAI API, PyTorch |
+| CL   | AWS, GCP, Terraform, Docker, Kubernetes, EKS, Jenkins, ArgoCD, GitHub Actions |
 
 <br>
 
@@ -76,7 +76,3 @@
 - [Google Sheet](https://docs.google.com/spreadsheets/d/1XyWOzuJGba3DY0ZR_srussWm0S-7m48GwihMA-Tg-64/edit?usp=sharing)
 
 <br>
-
-## 하위 위키 보기
-- [Frontend Wiki 바로가기](#)
-- [Backend Wiki 바로가기](#)
