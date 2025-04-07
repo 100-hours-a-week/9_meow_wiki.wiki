@@ -52,7 +52,7 @@
 | FE   | JavaScript, React, (Redux/Zustand/Vuex), (Material UI/Ant Design), Webpack/Vite |
 | BE   | Python, FastAPI/Django, REST API, (MySQL/PostgreSQL/MongoDB/Redis) |
 | AI   | Python, FastAPI, Langchain, OpenAI API, PyTorch |
-| CL   | AWS, GCP, Terraform, Docker, Kubernetes, EKS, Jenkins, ArgoCD, GitHub Actions |
+| CL   | AWS, GCP, Terraform, Docker, Kubernetes, Jenkins, ArgoCD, GitHub Actions |
 
 <br>
 
