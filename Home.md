@@ -73,7 +73,7 @@
 <br>
 
 ## API 명세서
-- [Google Sheet](#)
+- [Google Sheet](https://docs.google.com/spreadsheets/d/1XyWOzuJGba3DY0ZR_srussWm0S-7m48GwihMA-Tg-64/edit?usp=sharing)
 
 <br>
 
