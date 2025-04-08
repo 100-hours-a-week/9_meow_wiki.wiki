@@ -1,1 +1,0 @@
-<img src="https://github.com/user-attachments/assets/c04a4542-9be0-49e8-add6-73a5ed609c26" width="400" alt="고양이 이미지">
