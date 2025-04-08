@@ -50,7 +50,7 @@
 | 분야 | 핵심 기술 스택                                      |
 | ---- | ------------------------------------------------- |
 | FE   | TypeScript, NextJS, Zustand, tailwindCSS |
-| BE   | Python, FastAPI/Django, REST API, (MySQL/PostgreSQL/MongoDB/Redis) |
+| BE   | Java, REST API, FAST API, (MySQL/MongoDB/Redis/Kafka) |
 | AI   | Python, FastAPI, Langchain, OpenAI API, PyTorch |
 | CL   | AWS, GCP, Terraform, Docker, Kubernetes, Jenkins, ArgoCD, GitHub Actions |
 
