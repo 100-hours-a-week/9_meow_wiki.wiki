@@ -26,17 +26,19 @@ a
 ## 컨벤션 룰
 
 ### 1. 코드 스타일 가이드
-> 예시 <br>
 1. EditorConfig 설정
 
 설정 항목 | 값 | 설명
 -- | -- | --
-charset | utf-8 | 
-end_of_line | lf | 
-indent_style | space | 
-insert_final_newline | true | 
-trim_trailing_whitespace | true | 
-max_line_length | 120 | 
+charset | utf-8 | 파일의 문자 인코딩 방식을 UTF-8로 지정합니다.
+end_of_line | lf | 줄 끝(line ending)을 Unix 스타일(lf)로 지정합니다.
+indent_style | space | 들여쓰기를 탭(tab)이 아닌 공백으로 지정합니다.
+insert_final_newline | true | 파일의 마지막 줄에 빈 줄을 추가합니다.
+trim_trailing_whitespace | true | 각 줄 끝에 불필요한 공백 문자를 자동으로 제거합니다.
+max_line_length | 120 | 한 줄에 허용되는 최대 문자 수를 120자로 제한하여 가독성을 높입니다.
+
+
+
 
 ### 2. CheckStyle 설정
 
