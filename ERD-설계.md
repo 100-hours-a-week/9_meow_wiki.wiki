@@ -2,7 +2,7 @@
 
 
 
-## USERS 테이블 
+## users 테이블 
 ### 컬럼 목록
 
 | 컬럼명              | 데이터 타입         | 제약 조건                                            | PK/FK | 설명                                       |
@@ -44,8 +44,8 @@
 | user_id          | `bigint`                                 | `NOT NULL`, `FOREIGN KEY` → `users.id`                          | FK     | 게시글 작성자 식별자                     |
 | title            | `varchar(20)`                            | `NOT NULL`                                                       |        | 게시글 제목                              |
 | content          | `varchar(200)`                           | `NOT NULL`                                                       |        | 게시글 내용 원본(본문 )         |
+| emotion        | `enum('냥', '행복', '호기심', '슬픔', '까칠', '화남')` | `NOT NULL`                                                       |        | 감정 기반 게시글 유형                   |
 | fixed_content    | `text`                                   | `NOT NULL`                                                       |        | AI로 말투에 따라 변환된 게시글 내용(수정본)  |
-| post_type        | `enum('냥', '행복', '호기심', '슬픔', '까칠', '화남')` | `NOT NULL`                                                       |        | 감정 기반 게시글 유형                   |
 | image_url        | `text`                                   |                                                                  |        | 게시글에 첨부된 이미지 URL               |
 | like_count       | `int`                                    | `DEFAULT 0`                                                      |        | 게시글 좋아요 수                         |
 | comment_count    | `int`                                    | `DEFAULT 0`                                                      |        | 게시글 댓글 수                           |
@@ -111,6 +111,7 @@
 | user_id      | bigint          | NOT NULL, FOREIGN KEY → users(id)                                     | FK     | 댓글 작성자 ID           |
 | post_id      | bigint          | NOT NULL, FOREIGN KEY → posts(id)                                     | FK     | 댓글이 달린 게시글 ID    |
 | content      | varchar(30)     | NOT NULL                                                              |        | 댓글 본문 (최대 30자)    |
+| emotion        | `enum('냥', '행복', '호기심', '슬픔', '까칠', '화남')` | `NOT NULL`                                                       |        | 감정 기반 댓글 유형                   |
 | created_at   | timestamp       | DEFAULT CURRENT_TIMESTAMP                                             |        | 댓글 작성 시간           |
 | updated_at   | timestamp       | DEFAULT CURRENT_TIMESTAMP, ON UPDATE CURRENT_TIMESTAMP                |        | 댓글 수정 시간           |
 
@@ -135,7 +136,6 @@
 | id            | bigint         | PRIMARY KEY, AUTO_INCREMENT                                           | PK     | 이벤트 게시글 고유 식별자       |
 | user_id       | bigint         | NOT NULL, FOREIGN KEY → users(id)                                     | FK     | 게시글 작성자 ID               |
 | image_url     | text           | NOT NULL                                                              |        | 이벤트 게시글 이미지 URL        |
-| rank_week     | int            | NOT NULL                                                              |        | 이벤트 게시글이 속한 주차       |
 | like_count    | int            | DEFAULT 0                                                             |        | 이벤트 게시글의 좋아요 수       |
 | created_at    | timestamp      | DEFAULT CURRENT_TIMESTAMP                                             |        | 게시글 생성 시간               |
 
@@ -151,10 +151,33 @@
 - 게시글 작성자 정보를 저장하는 `user_id`는 `users` 테이블의 `id`를 참조하는 외래 키로 연결되어 있습니다.
 - **`image_url`** 필드는 이벤트 게시글에 표시할 이미지의 URL을 저장하는 필드이며 외부 저장소를 사용합니다.
 - **`like_count`** 필드는 이벤트 게시글에 대한 좋아요 수를 기록하며 이를 기반으로 랭킹을 보여주며 기본값은 0으로 설정합니다.
-- **`rank_week`** 필드는 이벤트가 주차별로 이루어질 것이라 주차별로 게시물의 랭킹을 따로 두기 위하여 설정하였습니다.
 - 추후 Redis를 이용하여 랭킹 기능을 개발할 것이라 추가적인 수정이 필요할 수도 있습니다.
 - 또한 지금은 부하를 위해 비로그인한 사용자도 좋아요를 누를 수 있으며, 사용자 모두 여러번 좋아요를 누를 수 있게 설계하여 별도의 event_post_like 테이블을 두어 관리하지 않지만 만약 사용자 당 1번씩만 좋아요를 누를 수 있게 수정할려면 추가 테이블을 두는 것을 고려하였습니다.
 
+---
+## event_post_ranks 테이블
+
+### 컬럼 목록 
+
+| 컬럼명        | 데이터 타입    | 제약조건                                                              | PK/FK | 설명                           |
+|---------------|----------------|------------------------------------------------------------------------|--------|--------------------------------|
+| `id`          | `BIGINT`       | `PRIMARY KEY, AUTO_INCREMENT`                                          | PK     | 각 랭킹 정보에 대한 고유 식별자     |
+| `event_post_id` | `BIGINT`      | `NOT NULL, FOREIGN KEY → event_posts(id)`                              | FK     | 해당 랭킹이 매겨진 이벤트 게시물의 ID  |
+| `rank`         | `INT`          | `NOT NULL`                                                            |        | 해당 게시물의 랭킹 (순위)         |
+| `rank_week`    | `INT`          | `NOT NULL`                                                            |        | 랭킹이 매겨진 주차 (주별 랭킹 구분)|
+
+### 설명:
+`event_post_ranks` 테이블은 이벤트 게시물의 주차별 랭킹 정보를 저장하는 테이블입니다. 각 게시물에 대해 특정 주차(`rank_week`)와 관련된 순위(`rank`)를 기록하며, 이를 통해 게시물의 랭킹 변화를 추적할 수 있습니다. 이 테이블은 게시물의 주차별 랭킹을 효율적으로 관리하는 데 사용됩니다.`event_posts` 테이블의 `id`를 참조하는 외래키. 이를 통해 특정 게시물에 대한 랭킹 정보를 연결합니다.
+
+####기능적 역할:
+- `event_post_ranks` 테이블은 이벤트 게시물에 대한 주차별 랭킹 정보를 저장하고 관리합니다. `rank`는 해당 주차에 대한 게시물의 순위를 나타내며, `rank_week`는 이 순위가 어떤 주차에 해당하는지 구분합니다.
+- 이 테이블을 통해 주차별 게시물의 순위 변화를 추적하고, 주간 또는 다른 기간별로 랭킹을 조회할 수 있습니다.
+- Redis를 이용하여 랭킹 기능을 향상시킬 예쩡입니다.
+
+### 설계 근거
+  - `event_post_id`를 외래키로 설정하여 `event_posts` 테이블과의 관계를 명확히 하고, 각 게시물에 대한 랭킹 정보를 연관시킵니다.
+  - `rank_week`는 랭킹이 어느 주차에 해당하는지 구분하는 중요한 정보입니다. 이를 통해 각 주차별 게시물의 랭킹을 독립적으로 관리할 수 있습니다.
+  - `rank` 필드는 해당 게시물의 순위를 기록하며, 이는 주차별로 변동이 있을 수 있기 때문에 매주 갱신됩니다.
 ---
 ## follows 테이블
 ### 컬럼 목록
