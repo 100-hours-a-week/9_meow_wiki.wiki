@@ -111,7 +111,7 @@
 | user_id      | bigint          | NOT NULL, FOREIGN KEY → users(id)                                     | FK     | 댓글 작성자 ID           |
 | post_id      | bigint          | NOT NULL, FOREIGN KEY → posts(id)                                     | FK     | 댓글이 달린 게시글 ID    |
 | content      | varchar(30)     | NOT NULL                                                              |        | 댓글 본문 (최대 30자)    |
-| emotion        | `enum('냥', '행복', '호기심', '슬픔', '까칠', '화남')` | `NOT NULL`                                                       |        | 감정 기반 댓글 유형                   |
+| emotion        | `enum('선택없음', '행복', '호기심', '슬픔', '까칠', '화남')` | `NOT NULL`                                                       |        | 감정 기반 댓글 유형                   |
 | created_at   | timestamp       | DEFAULT CURRENT_TIMESTAMP                                             |        | 댓글 작성 시간           |
 | updated_at   | timestamp       | DEFAULT CURRENT_TIMESTAMP, ON UPDATE CURRENT_TIMESTAMP                |        | 댓글 수정 시간           |
 
