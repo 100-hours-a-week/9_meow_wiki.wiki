@@ -1,4 +1,4 @@
-# 프로젝트기획
+# 프로젝트 기획
 
 * [1.Vision](1.Vision)
 * [2.Roadmap](2.Roadmap)
