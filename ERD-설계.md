@@ -1,3 +1,6 @@
+
+![image](https://github.com/user-attachments/assets/2dd52de7-9532-4020-96da-af48b6b13c78)
+
 # 테이블 정의서
 
 
@@ -301,14 +304,15 @@ chatmessages는 채팅 메시지를 저장하는 MongoDB 컬렉션입니다.
 | `_id`          | `ObjectId` | MongoDB 기본 자동 생성 ID (메시지 고유 식별자)                        |
 | `chatroom_id`  | `Long`     | 메시지가 속한 채팅방의 ID (`chatrooms.id` 참조)                      |
 | `user_id`      | `Long`     | 메시지를 보낸 사용자 ID (`users.id` 참조)                            |
+| `animal_type`  | `String`   | 메세지를 보낼떄의 말투가 적용될 동물 타입 (기존 설정과 별개 값           |
 | `content`      | `String`   | 메시지 내용                                                           |
 | `created_at`   | `Date`     | 메시지가 작성된 시각 (`default: 현재 시간`)                           |
 
 ### 기능적 역할
 
-- 실시간 채팅 메시지 저장합니다.
-- 채팅방 내 메시지 불러오기 시, `chatroom_id`로 쿼리를 보냅니다.
-- 시간순 정렬 시 `created_at`을 기준으로 사용합니다.
+- 실시간 채팅 메시지를 저장합니다.
+- 시간순으로 졍렬됩니다. 
+- 채팅 메세지를 보낼떄마다 말투 변환될 동물타입을 결정하여 전송하면 자동으로 변환된 말투가 채팅에 띄워집니다.
 ### 설계 근거
 - **MongoDB 사용 이유**:
   - 실시간 채팅에 적합한 빠른 쓰기/읽기 성능을 지원합니다.
