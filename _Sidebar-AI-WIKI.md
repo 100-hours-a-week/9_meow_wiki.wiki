@@ -3,7 +3,7 @@
 * [1.Vision](1.Vision)
 * [2.Roadmap](2.Roadmap)
 * [3.Product-Backlog](3.Product‐Backlog)
-* [4.Release-Planning](4.Release-Planning)
+* [4.Release-Planning](4.Release‐Planning)
 * [5.Sprint-Planning](5.Sprint-Planning)
 * [6.Sprint-Backlog](6.Sprint-Backlog)
 * [7.Review](7.Review)
