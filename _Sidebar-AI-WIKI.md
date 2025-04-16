@@ -4,8 +4,8 @@
 * [2.Roadmap](2.Roadmap)
 * [3.Product-Backlog](3.Product‐Backlog)
 * [4.Release-Planning](4.Release‐Planning)
-* [5.Sprint-Planning](5.Sprint-Planning)
-* [6.Sprint-Backlog](6.Sprint-Backlog)
+* [5.Sprint-Planning](5.Sprint‐Planning)
+* [6.Sprint-Backlog](6.Sprint‐Backlog)
 * [7.Review](7.Review)
 * [8.Retrospective](8.Retrospective)
 
