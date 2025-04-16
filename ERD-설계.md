@@ -45,6 +45,7 @@
 | title            | `varchar(20)`                            | `NOT NULL`                                                       |        | 게시글 제목                              |
 | content          | `varchar(200)`                           | `NOT NULL`                                                       |        | 게시글 내용 원본(본문 )         |
 | emotion        | `enum('냥', '행복', '호기심', '슬픔', '까칠', '화남')` | `NOT NULL`                                                       |        | 감정 기반 게시글 유형                   |
+| post_type      | 'varchar(10)' | `NOT NULL`                                                       |        | 작성자의 동물 타입을 받아서 그대로 저장                   |
 | fixed_content    | `text`                                   | `NOT NULL`                                                       |        | AI로 말투에 따라 변환된 게시글 내용(수정본)  |
 | image_url        | `text`                                   |                                                                  |        | 게시글에 첨부된 이미지 URL               |
 | like_count       | `int`                                    | `DEFAULT 0`                                                      |        | 게시글 좋아요 수                         |
@@ -69,8 +70,9 @@
 
 ### 기능적 역할
 - 감정 기반의 커뮤니티 게시글을 저장합니다.
-- `post_type`은 감정 표현으로 사용자들이 게시글을 작성할 때 해당되는 감정을 선택하도록 합니다.
-- 'post_type'에 따라 'content'가 AI 서버를 거쳐 말투 변환되어 반환되면 'fixed_content'에 저장됩니다.
+- `emotion`은 감정 표현으로 사용자들이 게시글을 작성할 때 해당되는 감정을 선택하도록 합니다.
+- 'emotion'에 따라 'content'가 AI 서버를 거쳐 말투 변환되어 반환되면 'fixed_content'에 저장됩니다.
+- 'post_type'은 게시글 작성자의 동물 타입을 그대로 받아와 저장하여 나중에 동물 별 게시글 필터링에 사용됩니다.
 - `user_id`를 통해 사용자와 연결되며, 게시글 목록 조회 시 필터링 기능으로도 활용됩니다.
 - `like_count`, `comment_count`, `view_count`는 각각 게시물에 대한 좋아요 개수, 댓글 개수, 조회수 입니다.
 
