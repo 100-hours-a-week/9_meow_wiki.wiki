@@ -111,7 +111,6 @@
 | user_id      | bigint          | NOT NULL, FOREIGN KEY → users(id)                                     | FK     | 댓글 작성자 ID           |
 | post_id      | bigint          | NOT NULL, FOREIGN KEY → posts(id)                                     | FK     | 댓글이 달린 게시글 ID    |
 | content      | varchar(30)     | NOT NULL                                                              |        | 댓글 본문 (최대 30자)    |
-| emotion        | `enum('선택없음', '행복', '호기심', '슬픔', '까칠', '화남')` | `NOT NULL`                                                       |        | 감정 기반 댓글 유형                   |
 | created_at   | timestamp       | DEFAULT CURRENT_TIMESTAMP                                             |        | 댓글 작성 시간           |
 | updated_at   | timestamp       | DEFAULT CURRENT_TIMESTAMP, ON UPDATE CURRENT_TIMESTAMP                |        | 댓글 수정 시간           |
 
@@ -120,6 +119,7 @@
 **comments** 테이블은 게시글에 작성된 사용자 댓글 정보를 저장하는 테이블입니다.  
 각 댓글은 **users* 테이블의 **user_id**와 **posts** 테이블의 **post_id**를 외래 키로 참조합니다.
 작성 시각(`created_at`)과 수정 시각(`updated_at`)을 기록하여 댓글 작성 기록을 알 수 있습니다.
+content는 먼저 ai서버로 보내져 변환된 데이터를 기록합니다.
 ### 설계 근거 
 
 - 댓글 본문 **content**는  UI/UX를 고려하여 `varchar(30)`으로 제한했습니다. 
