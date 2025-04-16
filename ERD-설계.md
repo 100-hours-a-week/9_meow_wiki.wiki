@@ -208,6 +208,7 @@
 | `id`          | `BIGINT`       | `PRIMARY KEY, AUTO_INCREMENT`                                          | PK     | 알림 고유 식별자                |
 | `user_id`     | `BIGINT`       | `NOT NULL, FOREIGN KEY → users(id)`                                    | FK     | 알림을 받은 사용자의 ID         |
 | `content`     | `TEXT`         | `NOT NULL`                                                            |        | 알림 내용 (예: 댓글 달림, 좋아요, 팔로우) |
+| `is_read`     | `BOOLEAN`      | `DEFAULT FALSE`                                                       |        | 알림 읽음 여부 (`true`면 읽음, `false`면 안 읽음) |
 | `created_at`  | `TIMESTAMP`    | `DEFAULT CURRENT_TIMESTAMP`                                            |        | 알림 생성 시간                  |
 
 
@@ -221,6 +222,7 @@
   - **좋아요**: 사용자가 작성한 게시글에 좋아요가 눌렸을 때, 게시글 작성자에게 좋아요 알림이 생성됩니다.
 - `content` 컬럼은 해당 알림의 내용을 저장합니다. 예를 들어 "사용자 A가 당신의 게시글에 댓글을 남겼습니다.", "사용자 B가 당신을 팔로우했습니다."와 같은 메시지가 기록됩니다.
 - `created_at` 컬럼은 알림이 생성된 시간을 기록하며, 사용자가 알림을 조회할 때 알림의 순서를 확인할 수 있도록 합니다.
+- `is_read` 컬럼은 알림의 읽음 유무를 기록하며 기본값은 False이며 읽을 시 true로 변환합니다.
 
 ### 설계 근거
   - `user_id` 외래키를 통해 알림을 받은 사용자를 정확하게 식별할 수 있습니다.
