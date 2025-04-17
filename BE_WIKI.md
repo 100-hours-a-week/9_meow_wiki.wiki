@@ -129,6 +129,7 @@ perf | 성능 개선에 관한 커밋
 
 ## ERD
 > https://dbdiagram.io/d/6608f53d37b7e33fd721011b
+- https://www.erdcloud.com/d/bRrk5pWa6mXQC9JM2
 
 <br />
 
