@@ -376,4 +376,40 @@ chatmessages는 채팅 메시지를 저장하는 MongoDB 컬렉션입니다.
 - **MongoDB 사용 이유**:
   - 실시간 채팅에 적합한 빠른 쓰기/읽기 성능을 지원합니다.
   - 유연한 스키마 구조로 기능 확장에 용이합니다. (추후 이미지 전송도 고려)
+---
+## **tokens 테이블**
+
+### **컬럼 목록**
+
+| 컬럼명                  | 데이터 타입        | 제약 조건                                           | PK/FK | 설명                                                       |
+|------------------------|--------------------|----------------------------------------------------|--------|------------------------------------------------------------|
+| `id`                   | `int`              | `PRIMARY KEY`, `AUTO_INCREMENT`                    | PK     | 토큰 고유 식별자                                             |
+| `user_id`              | `int`              | `NOT NULL`, `FOREIGN KEY` → `users.id`             | FK     | 해당 토큰을 사용하는 사용자 ID                            |
+| `token_type`           | `varchar(20)`       | `NOT NULL`                                          |        | 토큰 유형 (예: "bearer")                                    |
+| `access_token`         | `varchar(255)`      | `NOT NULL`                                          |        | 액세스 토큰 (API 호출 시 사용)                              |
+| `expires_in`           | `int`               | `NOT NULL`                                          |        | 액세스 토큰 만료 시간 (초 단위)                              |
+| `refresh_token`        | `varchar(255)`      | `NOT NULL`                                          |        | 리프레시 토큰 (액세스 토큰 갱신 시 사용)                    |
+| `refresh_token_expires_in` | `int`            | `NOT NULL`                                          |        | 리프레시 토큰 만료 시간 (초 단위)                            |
+| `created_at`           | `timestamp`         | `DEFAULT CURRENT_TIMESTAMP`                         |        | 토큰 발급 시간                                              |
+| `updated_at`           | `timestamp`         | `DEFAULT CURRENT_TIMESTAMP`, `ON UPDATE CURRENT_TIMESTAMP` |        | 토큰 갱신 시간                                              |
+
+### **설명**
+
+`tokens` 테이블은 카카오 로그인 및 기타 OAuth 제공자에서 발급받은 토큰 정보를 저장하는 테이블입니다. 이 테이블은 사용자 인증과 관련된 액세스 토큰 및 리프레시 토큰을 관리합니다. 액세스 토큰이 만료되었을 때, 리프레시 토큰을 사용해 새로운 액세스 토큰을 발급받을 수 있도록 합니다.
+
+
+### **기능적 역할**
+- `user_id`: 이 컬럼은 토큰을 소유한 사용자의 ID를 참조합니다.
+- `token_type`: 카카오에서 발급받은 토큰 유형을 저장합니다. 예를 들어, `bearer` 형식으로 저장됩니다.
+- `access_token`: API 호출 시 사용되는 액세스 토큰을 저장합니다.
+- `expires_in`: 액세스 토큰의 만료 시간을 초 단위로 저장합니다.
+- `refresh_token`: 액세스 토큰이 만료되었을 때 새로운 토큰을 발급받기 위한 리프레시 토큰을 저장합니다.
+- `refresh_token_expires_in`: 리프레시 토큰의 만료 시간을 초 단위로 저장합니다.
+- `created_at` 및 `updated_at`: 토큰이 생성된 시간과 갱신된 시간을 기록하여 토큰의 생애 주기를 관리합니다.
+
+### **설계 근거**
+
+- `user_id`는 `users` 테이블의 ID를 참조하여 사용자를 연결하고, 해당 사용자의 토큰 정보를 관리합니다.
+- `access_token`과 `refresh_token`을 별도로 저장하여 인증과 갱신 과정을 관리합니다.
+- `expires_in`과 `refresh_token_expires_in`을 저장하여 각 토큰의 만료 시간에 따른 자동 갱신을 처리합니다.
 
