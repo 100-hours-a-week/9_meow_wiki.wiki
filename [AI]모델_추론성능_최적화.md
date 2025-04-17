@@ -7,7 +7,7 @@
 | ✅ psymon/KoLlama2-7b  | 7B | - Llama_2_7B 모델을 한국어에 최적화 한 모델 <br/> - Text generation 모델 | - QLoRA, LoRA, Full-Finetuning 등 개선필요 <br/> - gemma 2 모델을 기반으로 하였기에 gemma 3 모델 보다 성능 저조 | 
 | gogamza/kobart-base-v2 | 124M | - korean wiki 등의 한국어 문장을 사용하여 BART(BERT+GPT) 모델을 학습 시킨 모델 <br/> - Text to Text Model | - 다른 LLM 모델들에 비해 성능이 부진|
 
-psymon/KoLlama2-7b 선정 이유 : 문맥적인 의미를 모두 바꾸는 복잡한 말투 변환을 하기 위해 어느정도 사이즈가 있고, 여러가지 최적화 및 파인튜닝을 하기에 좋은 모델로 선정. 
+✅ psymon/KoLlama2-7b 선정 이유 : 문맥적인 의미를 모두 바꾸는 복잡한 말투 변환을 하기 위해 어느정도 사이즈가 있고, 여러가지 최적화 및 파인튜닝을 하기에 좋은 모델로 선정. 
 
 ## LLM/모델 추론 환경 최적화 기법 정리
 
@@ -27,7 +27,7 @@ psymon/KoLlama2-7b 선정 이유 : 문맥적인 의미를 모두 바꾸는 복�
 | request queue 및 rate limit 설정 | API 게이트웨이, 서버 설계 | 과도한 요청 방지 및 부하 분산 | 서버 안정성 및 예측 가능한 처리 가능 |
 | ☑️ 로깅 최소화 및 비동기 처리  | 서버 애플리케이션 | I/O 병목 방지를 위해 비동기 방식으로 로그 처리 | 응답 지연 최소화 |
 
-선정 이유 : 가능한 GPU의 성능 및 효율성을 극대화 하는 방향으로, 모델 양자화 및 구조 최적화를 가능하게 하는 방법들로 선택.
+✅ 선정 이유 : 가능한 GPU의 성능 및 효율성을 극대화 하는 방향으로, 모델 양자화 및 구조 최적화를 가능하게 하는 방법들로 선택.
 
 ### 파인튜닝 방식
 | 파인튜닝 방식 | 적용 범위 | 설명 | 기대 효과 |
@@ -37,4 +37,4 @@ psymon/KoLlama2-7b 선정 이유 : 문맥적인 의미를 모두 바꾸는 복�
 | ✅ **QLoRA** | 메모리 최적화 + LoRA | 4-bit 양자화 모델에 LoRA를 결합하여 학습 | GPU 메모리 절감 + 빠른 학습 |
 | **PEFT (Parameter-Efficient Fine-Tuning)**  | HuggingFace 기반 | LoRA, Prompt Tuning 등 전체 포함 개념 | 다양한 경량 파인튜닝 기법의 집합 |
 
-QLoRA 선정 이유 : 사용할 7B 모델은 VRAM 48GB 이상 필요하여 양자화롸 함께 LoRA로 파라미터 업데이트 진행이 적합하다 판단
+✅ QLoRA 선정 이유 : 사용할 7B 모델은 VRAM 48GB 이상 필요하여 양자화롸 함께 LoRA로 파라미터 업데이트 진행이 적합하다 판단
