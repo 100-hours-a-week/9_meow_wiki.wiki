@@ -45,6 +45,7 @@ YAML 한두 파일이면 충분히 프로덕션 수준의 배포 가능 (초기�
 ## CD 파이프라인 설계
 
 ### 전체 흐름
+![KakaoTalk_Photo_2025-04-17-14-51-17](https://github.com/user-attachments/assets/1a7f5078-3305-49d1-92fb-7d53ef6cb6db)
 
 ```
 [1] GitHub Pull Request to main
