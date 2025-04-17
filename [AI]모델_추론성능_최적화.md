@@ -32,3 +32,5 @@
 | **LoRA (Low-Rank Adaptation)** | 경량 파인튜닝 | 파라미터 일부만 low-rank 행렬로 분해하여 학습 | 적은 리소스로 준수한 성능 |
 | ✅ **QLoRA** | 메모리 최적화 + LoRA | 4-bit 양자화 모델에 LoRA를 결합하여 학습 | GPU 메모리 절감 + 빠른 학습 |
 | **PEFT (Parameter-Efficient Fine-Tuning)**  | HuggingFace 기반 | LoRA, Prompt Tuning 등 전체 포함 개념 | 다양한 경량 파인튜닝 기법의 집합 |
+
+QLoRA 선정 이유 : 사용할 7B 모델은 VRAM 48GB 이상 필요하여 양자화롸 함께 LoRA로 파라미터 업데이트 진행이 적합하다 판단
