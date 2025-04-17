@@ -1,5 +1,6 @@
 
-![image](https://github.com/user-attachments/assets/2dd52de7-9532-4020-96da-af48b6b13c78)
+![image](https://github.com/user-attachments/assets/17297766-018e-4ebf-adc0-dc25a08ecab6)
+
 
 노션: https://www.notion.so/adapterz/1-1d7394a48061807fb553e96dd7d5bcac
 
