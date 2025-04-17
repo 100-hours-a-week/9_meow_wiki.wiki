@@ -1,64 +1,115 @@
-### 1. **API 엔드포인트 목록과 기능 설명**
+# 1. **API 엔드포인트 목록과 기능 설명**
 
-AI 서버는 `/generate/post`, `/generate/chat`, `/generate/comment` 총 3개의 주요 엔드포인트를 제공합니다.
+| Endpoint            | Method | 설명                                                                 |
+|---------------------|--------|----------------------------------------------------------------------|
+| `/generate/post`    | POST   | 사용자 포스팅과 감정을 입력받아 문맥과 말투가 반영된 텍스트를 생성 (고성능 모델 사용) |
+| `/generate/chat`    | POST   | 실시간 채팅 문장을 경량 모델로 빠르게 말투 변환                      |
+| `/generate/comment` | POST   | 포스팅에 대한 댓글을 실시간으로 말투 변환 (경량 모델 기반)             |
+| `/healthcheck`      | GET    | 서버 상태를 확인 (GCP 환경에서의 상태 점검용)                         |
+| `/info`             | GET    | 사용 중인 모델 정보 및 서버 설정 반환 (버전, 해상도 등)              |
 
-- `/generate/post`는 인간의 포스팅과 감정을 입력받아 고성능 모델을 이용해 문맥과 말투가 변형된 텍스트를 반환합니다.
-- `/generate/chat` 은 실시간 채팅에 대해 경량 모델로 말투를 변환하여 빠르게 응답합니다.
-- `/generate/comment` 는 포스팅에 대한 댓글을 실시간으로 말투를 변환하여 반환합니다.
+## `/generate/post` 흐름도
 
-### 2. **API의 입력과 출력 형식 명세**
+```
+POST /generate/post → [FastAPI 서버] 
+                            ├─ 사용자 포스팅 + 감정 입력 수신 
+                            ├─ 감정에 따른 프롬프트 템플릿 선택 
+                            ├─ 선택된 프롬프트 기반으로 RAG를 통해 유사 문맥의 예시 포스팅을 벡터 DB에서 검색하여 LLM의 컨텍스트로 추가
+                            ├─ 고성능 LLM 호출 (문맥 + 말투 동시 변환 + 이모지 등 스타일링)
+                            └─ 최종 텍스트 응답 반환
 
-API는 `json` 형식의 POST 요청을 통해 입력을 받고, JSON 형식의 응답을 반환합니다.
+                        ← 응답: { "content": "냐아아앙~🐾 햇살이 내 털 사이로 스며드는 그런 날이었다옹!..." }
+```
 
-예를 들어 `/generate/chat` 요청 본문은 다음과 같습니다:
+# 2. **API의 입력과 출력 형식 명세**
+
+`/generate/post` -post
 ```json
-{ 
-  "userId": 1234,
-  "text": "오늘도 야근이다..얼른 집가고 싶어!", 
-  "animal": "고양이"
+{  
+   "text": "아침 날씨가 정말 좋았다!\n점심으로는 맛있는 고등어구이를 먹었다.\n오랜만에 기분 좋은 하루였다.",
+   "animal": "고양이:", 
+   "emotion": "기쁨"
 }
 ```
 
-응답 본문은 다음과 같은 형식입니다:
-```json
-{
-  "userId": 1234,
-  "content": "오늘도 야근이댜옹.. 집에 갈 수는 있는 걸까냥😿💦"
-}
+### 1. text
+`type`: string
+
+인간의 시점으로 작성한 사용자의 포스팅 본문 내용
+
+### 2.animal
+`type`: string
+
+회원가입 당시 설정한 동물
+
+[고양이/강아지]
+
+### 3.emotion
+`type`: string
+
+게시글 작성 시 선택하는 감정의 종류
+
+[냥(일반),행복, 호기심, 슬픔, 까칠, 화남]
+
+fast api 설계 예시
+```python
+@router.post("/generate/post", response_model=PostResponse)
+async def generate_post(req: PostRequest) -> PostResponse:
+        prompt_template = prompt_emotion(req.emotion)
+        example = retrieve(req.text)
+        full_prompt = prompt_template.format(
+            user_text=req.text,
+            context="\n".join(example)
+        )
+        generated_text = call_llm(full_prompt)
+
+        return PostResponse(content=generated_text)
+
 ```
 
-각 엔드포인트는 입력 필드 명세(예: text: string, emotion: enum[기쁨, 분노, 슬픔 등])와 출력 구조를 엄격하게 따릅니다.
-
-### 3. **서비스 전체 구조에서 API의 역할과 연동 관계**
-
-AI 서버는 메인 백엔드로부터 REST API를 통해 요청을 받아, 텍스트 변환 결과를 반환하는 역할을 담당합니다.
-
-- `/generate/post`는 포스팅 작성 시 호출됩니다.
-- `/generate/chat`은 채팅메세지 상황에서 실시간 호출됩니다.
-- `/generate/chat`은 댓글 작성 시 호출 됩니다.
-- 결과는 메인 백엔드에 전달됩니다.
-- 고성능 모델과 경량 모델이 각각의 용도에 따라 fastapi 내부에서 다르게 라우팅되어 작동합니다.
-
-### 4. **API 호출 예시와 응답**
-
-POST `/generate/post` 호출 시, 요청 본문은 다음과 같습니다:
-
+응답 본문:
 ```json
 {
-  "userId": 1234,
-  "text": "아침 날씨가 정말 좋았다!\n점심으로는 맛있는 고등어구이를 먹었다.\n오랜만에 기분 좋은 하루였다.",
-  "animal": "고양이:",
-  "emotion": "기쁨"
-}
-```
-
-응답은 다음과 같이 출력됩니다:
-
-```json
-{
-  "userId": 1234,
   "content": "냐아아앙~🐾 햇살이 내 털 사이로 스며드는 그런 날이었다옹!\n밥집 앞 고등어 냄새에 눈이 번쩍 뜨였지 뭐야~🐠😻\n정말 오랜만에 식빵자세로 여유롭게 햇볕을 쬘 수 있었댜옹.🌞\n오늘은 하루 종일 골골송이 절로 나오는 그런 날이었어냥.🎵\n이런 날은 참치캔도 열어줘야 제맛인데 말이지~!"
 }
 ```
+## 오류 처리 방안 및 예외 사항
 
----
+### 유효성 검사 (Validation)
+- `text`, `animal`, `emotion` 중 하나라도 비어 있을 경우
+- 서버 내부 에러로 AI 모델 응답 실패 시
+
+### 400 (Bad Request)
+
+> 필수 입력값 누락 또는 비어 있음
+
+```json
+{
+  "message": "프롬프트가 비어 있습니다.",
+  "data": null
+}
+
+```
+### 500 (Server error)
+
+> AI 서버 연결 실패, 모델 응답 실패, 처리 중 예외 발생 등
+
+```json
+{
+  "message": "AI 서버 연결에 실패 했습니다.",
+  "data": null
+}
+```
+
+# 3. **서비스 전체 구조에서 API의 역할과 연동 관계**
+
+AI 서버는 메인 백엔드로부터 REST API를 통해 요청을 받아, 텍스트 변환 결과를 반환하는 역할을 담당합니다.
+
+- `/generate/post`는 포스팅 작성 시 호출
+- `/generate/chat`은 채팅메세지 상황에서 실시간 호출
+- `/generate/chat`은 댓글 작성 시 호출
+- 결과는 메인 백엔드에 전달
+- 고성능 모델과 경량 모델이 각각의 용도에 따라 fastapi 내부에서 다르게 라우팅되어 작동
+
+
+
