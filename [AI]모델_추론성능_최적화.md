@@ -1,3 +1,11 @@
+## 모델 비교 
+# 모델 성능 비교표
+
+| 모델명 | 모델 크기 | 특징 | 단점 |
+| ---- | ------- | --- | --- |
+| google/gemma-3-1b-it | 1.3B | - Transformer 디코더 기반 <br/> - 다양한 양자화 포맷(GGUF 등) 지원 <br/> - 지시에 따른 응답 생성에 특화 | - 한국어에 특화되지 않음 | 
+| psymon/KoLlama2-7b | | | |
+
 
 ### 1. AWS LLM API: OPENAI GPT4o-mini
 ```
