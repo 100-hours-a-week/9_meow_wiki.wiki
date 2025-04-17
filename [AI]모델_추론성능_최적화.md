@@ -30,5 +30,5 @@
 |---------------|-----------|--------|-------------|
 | **Full Fine-Tuning** | 전체 모델 학습 | 모든 파라미터를 새 데이터에 맞게 재학습 | 최대 성능 향상, 높은 비용 |
 | **LoRA (Low-Rank Adaptation)** | 경량 파인튜닝 | 파라미터 일부만 low-rank 행렬로 분해하여 학습 | 적은 리소스로 준수한 성능 |
-| **QLoRA** | 메모리 최적화 + LoRA | 4-bit 양자화 모델에 LoRA를 결합하여 학습 | GPU 메모리 절감 + 빠른 학습 |
-| ✅ **PEFT (Parameter-Efficient Fine-Tuning)**  | HuggingFace 기반 | LoRA, Prompt Tuning 등 전체 포함 개념 | 다양한 경량 파인튜닝 기법의 집합 |
+| ✅ **QLoRA** | 메모리 최적화 + LoRA | 4-bit 양자화 모델에 LoRA를 결합하여 학습 | GPU 메모리 절감 + 빠른 학습 |
+| **PEFT (Parameter-Efficient Fine-Tuning)**  | HuggingFace 기반 | LoRA, Prompt Tuning 등 전체 포함 개념 | 다양한 경량 파인튜닝 기법의 집합 |
