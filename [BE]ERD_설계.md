@@ -12,7 +12,7 @@
 
 | 컬럼명              | 데이터 타입         | 제약 조건                                            | PK/FK | 설명                                       |
 |---------------------|----------------------|------------------------------------------------------|--------|--------------------------------------------|
-| id                  | `bigint`             | `PRIMARY KEY`, `AUTO_INCREMENT`                     | PK     | 사용자 고유 식별자                         |
+| id                  | `int`             | `PRIMARY KEY`, `AUTO_INCREMENT`                     | PK     | 사용자 고유 식별자                         |
 | email               | `varchar(30)`        | `NOT NULL`                               |        | 로그인 및 식별용 이메일                    |
 | nickname            | `varchar(10)`        | `NOT NULL`                                           |        | 사용자 닉네임                              |
 | animal_type         | `enum('cat')`        | `NOT NULL`, `DEFAULT 'cat'`                         |        | 동물 캐릭터 타입 (기본값: 고양이)         |
@@ -38,15 +38,15 @@
 - `profile_image_url`은 외부 저장소(S3 등)와 연동하여 사용합니다.
 ---
 
-## Posts 테이블 
+## posts 테이블 
 
 
 ### 컬럼 목록
 
 | 컬럼명          | 데이터 타입                              | 제약 조건                                                        | PK/FK | 설명                                     |
 |------------------|------------------------------------------|------------------------------------------------------------------|--------|------------------------------------------|
-| id               | `bigint`                                 | `PRIMARY KEY`, `AUTO_INCREMENT`                                 | PK     | 게시글 고유 식별자                       |
-| user_id          | `bigint`                                 | `NOT NULL`, `FOREIGN KEY` → `users.id`                          | FK     | 게시글 작성자 식별자                     |
+| id               | `int`                                 | `PRIMARY KEY`, `AUTO_INCREMENT`                                 | PK     | 게시글 고유 식별자                       |
+| user_id          | `int`                                 | `NOT NULL`, `FOREIGN KEY` → `users.id`                          | FK     | 게시글 작성자 식별자                     |
 | title            | `varchar(20)`                            | `NOT NULL`                                                       |        | 게시글 제목                              |
 | content          | `varchar(200)`                           | `NOT NULL`                                                       |        | 게시글 내용 원본(본문 )         |
 | emotion        | `enum('냥', '행복', '호기심', '슬픔', '까칠', '화남')` | `NOT NULL`                                                       |        | 감정 기반 게시글 유형                   |
@@ -69,7 +69,7 @@
 ### 설계 근거
 - `emotion`은 `ENUM`으로 정의함으로써 AI측과 협의된 감정 카테고리만 허용합니다.
 - 향후 감정 유형이 추가될 경우, ENUM 필드의 수정을 통해 추가할 수 있습니다.
-- `post_type`은 사용자의 animal_type을 그대로 받아왔습니다.
+- `post_type`은 사용자의 animal_type을 그대로 받아왔습니다. 동물별 게시글 조회를 위해 추가하였습니다.
 - 'title' 컬럼은 UI/UX를 고려하여 20자로 제한하였습니다.
 - 'content' 컬럼은 반환 속도와 효율적인 데이터 전송을 고려하여 200자로 제한하였습니다.
 - 'image_url'은  외부 저장소(S3)와 연동하여 사용합니다.
@@ -90,20 +90,20 @@
 
 | 컬럼 이름   | 데이터 타입 | 제약 조건                        | 설명                             |
 |-------------|-------------|----------------------------------|----------------------------------|
-| user_id     | bigint      | PK, NOT NULL, FK (users.id)     | 좋아요를 누른 사용자 ID           |
-| post_id     | bigint      | PK, NOT NULL, FK (posts.id)     | 좋아요를 받은 게시글 ID           |
-| created_at  | timestamp   | DEFAULT: CURRENT_TIMESTAMP       | 좋아요가 눌린 시간                 |
+| user_id     | `int`     | PK, NOT NULL, FK (users.id)     | 좋아요를 누른 사용자 ID           |
+| post_id     | `int`      | PK, NOT NULL, FK (posts.id)     | 좋아요를 받은 게시글 ID           |
+| is_liked  | `boolean`   | DEFAULT: TRUE, NOT NULL      | 좋아요 상태                |
+| created_at  | `timestamp`   | DEFAULT: CURRENT_TIMESTAMP       | 좋아요가 눌린 시간                 |
 
 ### 설명
 사용자가 특정 게시글에 좋아요를 누른 기록을 저장하는 테이블입니다.  
 `user_id`와 `post_id`의 조합을 복합 기본키(PK)로 설정하여,  
 한 사용자가 동일 게시글에 여러 번 좋아요를 누르지 못하도록 제한합니다.  
 
-### 설계 근거 및 확장성
+### 설계 근거 
 - 복합키로 유일성을 보장해 중복 좋아요 방지하였습니다.
 - `created_at`은 추후 알림 시스템 등에 활용 가능합니다.
-- 향후 좋아요에 대한 상태(취소 등)를 확장하려면 `is_liked` 등의 컬럼 추가 고려하였습니다.
-
+- `is_liked`은 사용자가 좋아요를 눌렀다가 취소한 경우 기록을 남기고 상태만 변경합니다.
 ### 기능적 역할
 - 게시글의 좋아요 수를 카운트하는 기반 데이터 제공합니다.
 - 한 유저가 같은 게시글에 여러 번 좋아요를 누르지 못하도록 제한하였습니다.
@@ -115,11 +115,11 @@
 
 | 컬럼명       | 데이터 타입    | 제약조건                                                              | PK/FK | 설명                     |
 |--------------|----------------|------------------------------------------------------------------------|--------|--------------------------|
-| id           | bigint          | PRIMARY KEY, AUTO_INCREMENT                                           | PK     | 댓글의 고유 식별자       |
-| user_id      | bigint          | NOT NULL, FOREIGN KEY → users(id)                                     | FK     | 댓글 작성자 ID           |
-| post_id      | bigint          | NOT NULL, FOREIGN KEY → posts(id)                                     | FK     | 댓글이 달린 게시글 ID    |
-| content      | varchar(30)     | NOT NULL                                                              |        | 댓글 본문 (최대 30자)    |
-| created_at   | timestamp       | DEFAULT CURRENT_TIMESTAMP                                             |        | 댓글 작성 시간           |
+| id           | `int`         | PRIMARY KEY, AUTO_INCREMENT                                           | PK     | 댓글의 고유 식별자       |
+| user_id      | `int`        | NOT NULL, FOREIGN KEY → users(id)                                     | FK     | 댓글 작성자 ID           |
+| post_id      | `int`        | NOT NULL, FOREIGN KEY → posts(id)                                     | FK     | 댓글이 달린 게시글 ID    |
+| content      | `varchar(30)`     | NOT NULL                                                              |        | 댓글 본문 (최대 30자)    |
+| created_at   | `timestamp`       | DEFAULT CURRENT_TIMESTAMP                                             |        | 댓글 작성 시간           |
 
 ---
 ### 설명
@@ -141,11 +141,11 @@ content는 먼저 ai서버로 보내져 변환된 데이터를 기록합니다. 
 
 | 컬럼명        | 데이터 타입    | 제약조건                                                              | PK/FK | 설명                           |
 |---------------|----------------|------------------------------------------------------------------------|--------|--------------------------------|
-| id            | bigint         | PRIMARY KEY, AUTO_INCREMENT                                           | PK     | 이벤트 게시글 고유 식별자       |
-| user_id       | bigint         | NOT NULL, FOREIGN KEY → users(id)                                     | FK     | 게시글 작성자 ID               |
-| image_url     | text           | NOT NULL                                                              |        | 이벤트 게시글 이미지 URL        |
-| like_count    | int            | DEFAULT 0                                                             |        | 이벤트 게시글의 좋아요 수       |
-| created_at    | timestamp      | DEFAULT CURRENT_TIMESTAMP                                             |        | 게시글 생성 시간               |
+| id            | `int`          | PRIMARY KEY, AUTO_INCREMENT                                           | PK     | 이벤트 게시글 고유 식별자       |
+| user_id       | `int`          | NOT NULL, FOREIGN KEY → users(id)                                     | FK     | 게시글 작성자 ID               |
+| image_url     | `text`           | NOT NULL                                                              |        | 이벤트 게시글 이미지 URL        |
+| like_count    | `int`           | DEFAULT 0                                                             |        | 이벤트 게시글의 좋아요 수       |
+| created_at    | `timestamp`      | DEFAULT CURRENT_TIMESTAMP                                             |        | 게시글 생성 시간               |
 
 
 
@@ -169,10 +169,10 @@ content는 먼저 ai서버로 보내져 변환된 데이터를 기록합니다. 
 
 | 컬럼명        | 데이터 타입    | 제약조건                                                              | PK/FK | 설명                           |
 |---------------|----------------|------------------------------------------------------------------------|--------|--------------------------------|
-| `id`          | `BIGINT`       | `PRIMARY KEY, AUTO_INCREMENT`                                          | PK     | 각 랭킹 정보에 대한 고유 식별자     |
-| `event_post_id` | `BIGINT`      | `NOT NULL, FOREIGN KEY → event_posts(id)`                              | FK     | 해당 랭킹이 매겨진 이벤트 게시물의 ID  |
-| `rank`         | `INT`          | `NOT NULL`                                                            |        | 해당 게시물의 랭킹 (순위)         |
-| `rank_week`    | `INT`          | `NOT NULL`                                                            |        | 랭킹이 매겨진 주차 (주별 랭킹 구분)|
+| `id`          | `int`       | `PRIMARY KEY, AUTO_INCREMENT`                                          | PK     | 각 랭킹 정보에 대한 고유 식별자     |
+| `event_post_id` | `int`      | `NOT NULL, FOREIGN KEY → event_posts(id)`                              | FK     | 해당 랭킹이 매겨진 이벤트 게시물의 ID  |
+| `rank`         | `int`          | `NOT NULL`                                                            |        | 해당 게시물의 랭킹 (순위)         |
+| `rank_week`    | `int`          | `NOT NULL`                                                            |        | 랭킹이 매겨진 주차 (주별 랭킹 구분)|
 
 ### 설명
 `event_post_ranks` 테이블은 이벤트 게시물의 주차별 랭킹 정보를 저장하는 테이블입니다. 각 게시물에 대해 특정 주차(`rank_week`)와 관련된 순위(`rank`)를 기록하며, 이를 통해 게시물의 랭킹 변화를 추적할 수 있습니다. 이 테이블은 게시물의 주차별 랭킹을 효율적으로 관리하는 데 사용됩니다.`event_posts` 테이블의 `id`를 참조하는 외래키. 이를 통해 특정 게시물에 대한 랭킹 정보를 연결합니다.
@@ -192,9 +192,9 @@ content는 먼저 ai서버로 보내져 변환된 데이터를 기록합니다. 
 
 | 컬럼명        | 데이터 타입 | 제약조건                        | 설명                         |
 |---------------|--------------|----------------------------------|------------------------------|
-| follower_id   | bigint       | NOT NULL, FK → users(id), PK    | 팔로우를 요청한 사용자 ID     |
-| following_id  | bigint       | NOT NULL, FK → users(id), PK    | 팔로우를 받은 사용자 ID       |
-| created_at    | timestamp    | DEFAULT CURRENT_TIMESTAMP       | 팔로우 생성 시간              |
+| follower_id   | `int`      | NOT NULL, FK → users(id), PK    | 팔로우를 요청한 사용자 ID     |
+| following_id  | `int`       | NOT NULL, FK → users(id), PK    | 팔로우를 받은 사용자 ID       |
+| created_at    | `timestamp`     | DEFAULT CURRENT_TIMESTAMP       | 팔로우 생성 시간              |
 
 ### 설명  
 사용자 간 팔로우 관계를 나타내는 테이블로, `follower_id` 사용자가 `following_id` 사용자를 팔로우하고 있다는 정보를 저장합니다.  
@@ -213,9 +213,9 @@ content는 먼저 ai서버로 보내져 변환된 데이터를 기록합니다. 
 
 | 컬럼명        | 데이터 타입    | 제약조건                                                              | PK/FK | 설명                           |
 |---------------|----------------|------------------------------------------------------------------------|--------|--------------------------------|
-| `id`          | `BIGINT`       | `PRIMARY KEY, AUTO_INCREMENT`                                          | PK     | 알림 고유 식별자                |
-| `user_id`     | `BIGINT`       | `NOT NULL, FOREIGN KEY → users(id)`                                    | FK     | 알림을 받은 사용자의 ID         |
-| `content`     | `TEXT`         | `NOT NULL`                                                            |        | 알림 내용 (예: 댓글 달림, 좋아요, 팔로우) |
+| `id`          | `int`        | `PRIMARY KEY, AUTO_INCREMENT`                                          | PK     | 알림 고유 식별자                |
+| `user_id`     | `int`        | `NOT NULL, FOREIGN KEY → users(id)`                                    | FK     | 알림을 받은 사용자의 ID         |
+| `content`     | `text`         | `NOT NULL`                                                            |        | 알림 내용 (예: 댓글 달림, 좋아요, 팔로우) |
 | `is_read`     | `BOOLEAN`      | `DEFAULT FALSE`                                                       |        | 알림 읽음 여부 (`true`면 읽음, `false`면 안 읽음) |
 | `created_at`  | `TIMESTAMP`    | `DEFAULT CURRENT_TIMESTAMP`                                            |        | 알림 생성 시간                  |
 
@@ -244,7 +244,7 @@ content는 먼저 ai서버로 보내져 변환된 데이터를 기록합니다. 
 
 | 컬럼명        | 데이터 타입    | 제약조건                                                              | PK/FK | 설명                           |
 |---------------|----------------|------------------------------------------------------------------------|--------|--------------------------------|
-| `id`          | `BIGINT`       | `PRIMARY KEY, AUTO_INCREMENT`                                          | PK     | 배너 고유 식별자                |
+| `id`          | `INT`       | `PRIMARY KEY, AUTO_INCREMENT`                                          | PK     | 배너 고유 식별자                |
 | `start_time`  | `TIMESTAMP`    | `NOT NULL`                                                            |        | 배너 표시 시작 시간            |
 | `end_time`    | `TIMESTAMP`    | `NOT NULL`                                                            |        | 배너 표시 종료 시간            |
 | `content`     | `TEXT`         | `NOT NULL`                                                            |        | 배너 콘텐츠 (배너에 표시할 내용) |
@@ -273,8 +273,8 @@ content는 먼저 ai서버로 보내져 변환된 데이터를 기록합니다. 
 
 | 컬럼명            | 데이터 타입    | 제약조건                                                              | PK/FK | 설명                                                   |
 |-------------------|----------------|------------------------------------------------------------------------|--------|--------------------------------------------------------|
-| `id`              | `BIGINT`       | `PRIMARY KEY, AUTO_INCREMENT`                                          | PK     | 채팅방 고유 식별자                                       |
-| `user_id`         | `BIGINT`       | `NOT NULL, FOREIGN KEY → users(id)`                                    | FK     | 채팅방을 생성한 사용자의 ID                              |
+| `id`              | `INT`       | `PRIMARY KEY, AUTO_INCREMENT`                                          | PK     | 채팅방 고유 식별자                                       |
+| `user_id`         | `INT`       | `NOT NULL, FOREIGN KEY → users(id)`                                    | FK     | 채팅방을 생성한 사용자의 ID                              |
 | `title`           | `VARCHAR(10)`  | `NOT NULL`                                                            |        | 채팅방의 제목 (이름)                                      |
 | `active_user_count` | `INT`         | `DEFAULT 0`                                                           |        | 채팅방에 현재 접속 중인 사용자 수 (최대 10명)            |
 
