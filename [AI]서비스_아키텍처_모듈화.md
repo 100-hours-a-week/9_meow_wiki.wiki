@@ -24,6 +24,10 @@ FastAPI 라우터에서 입력을 수신하고, 각 모델에 맞는 처리 로�
 ```
 [글, 동물, 감정(input)] → [LLM모델 호출] → [고양이 말투 글(output)]
 ```
+#### 아키텍쳐
+<img width="1160" alt="image" src="https://github.com/user-attachments/assets/3827a96a-b981-4641-a5b9-b5fb00709969" />
+
+
 
 | 항목          | 내용 |
 |---------------|------|
@@ -37,6 +41,9 @@ FastAPI 라우터에서 입력을 수신하고, 각 모델에 맞는 처리 로�
 ```
 [동물, 댓글(input)] → [LLM모델 호출] → [고양이 말투 댓글(output)]
 ```
+#### 아키텍쳐
+<img width="1160" alt="image" src="https://github.com/user-attachments/assets/3647d649-e72d-4c16-b73b-bb33a32be45e" />
+
 
 | 항목          | 내용 |
 |---------------|------|
