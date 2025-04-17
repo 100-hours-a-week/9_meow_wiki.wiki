@@ -103,13 +103,17 @@ async def generate_post(req: PostRequest) -> PostResponse:
 
 # 3. **서비스 전체 구조에서 API의 역할과 연동 관계**
 
-AI 서버는 메인 백엔드로부터 REST API를 통해 요청을 받아, 텍스트 변환 결과를 반환하는 역할을 담당합니다.
+AI API 설계 시 고려해야 할 사항
 
-- `/generate/post`는 포스팅 작성 시 호출
-- `/generate/chat`은 채팅메세지 상황에서 실시간 호출
-- `/generate/chat`은 댓글 작성 시 호출
-- 결과는 메인 백엔드에 전달
-- 고성능 모델과 경량 모델이 각각의 용도에 따라 fastapi 내부에서 다르게 라우팅되어 작동
+
+
+항목 | 고려 사항 | 개선 방법
+-- | -- | --
+1. LLM 추론 지연 | 고성능 모델 호출시 평균 수 초 소요 (특히 GPT-4 등) | - 응답 허용 시간 설정- 사용자에게 Progress UI 표시- 답변 생성을 비동기로 분리
+2. 동시 사용자 처리 한계 | 다수 요청 시 모델/서버 부하 | - Gunicorn/Uvicorn Worker 수 조절- 모델 캐시 사용- Queue 기반 요청 처리
+3. 모델 로딩 시간 | 서버 초기 부팅 또는 모델 교체시 지연 | - 모델 Preload & Lazy Loading- Warmup Endpoint 마련
+
+
 
 
 
