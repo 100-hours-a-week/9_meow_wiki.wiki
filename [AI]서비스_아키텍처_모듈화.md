@@ -58,8 +58,29 @@ FastAPI 라우터에서 입력을 수신하고, 각 모델에 맞는 처리 로�
 | **분리 이유**   | - 실시간 스트림 특화<br>- 초경량 모델 기반<br>- 댓글보다 높은 빈도 대응 목적 |
 
 ---
-
-## ✅ 모듈화의 기대 효과 및 장점
+## 서비스 측면에서의 모듈 구조화 예시
+```
+ai_server/
+├── main.py                # FastAPI 앱 진입점
+├── routers/
+│   ├── post_generator.py  # /generate/post
+│   ├── comment_tone.py    # /generate/comment
+│   ├── chat_style.py      # /generate/chat
+│   ├── embedder.py        # /embed
+│   └── system.py          # /health, /models
+├── models/
+│   ├── high_quality_llm.py  # 고성능 모델 wrapper
+│   ├── lightweight_llm.py   # 경량 모델 wrapper
+│   └── embed_model.py
+├── prompts/
+│   ├── post_prompt_template.json
+│   └── comment_prompt_template.json
+├── services/
+│   ├── post_transformer.py
+│   ├── tone_converter.py
+│   └── chat_adapter.py
+```
+## 모듈화의 기대 효과 및 장점
 
 | 항목                  | 설명 |
 |-----------------------|------|
