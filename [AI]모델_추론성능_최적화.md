@@ -1,3 +1,6 @@
+## 개요 
+이 문서는 한국어 자연어 처리를 위한 최적의 텍스트 생성 모델을 선정하고 최적화하는 계획을 담고 있습니다. 여러 모델 중 한국어에 최적화된 KoLlama2-7b를 선택했으며, 이 모델을 효율적으로 운영하기 위해 병렬 처리, 모델 양자화, GPU 가속 등의 최적화 기법을 적용할 예정입니다. 또한 하드웨어 리소스 제약을 고려해 QLoRA라는 파인튜닝 방식을 채택하여 메모리 사용량을 줄이면서도 효과적인 학습이 가능하도록 했습니다. 이를 통해 한국어 텍스트 처리에 특화된 모델을 더 빠르고 효율적으로 구현하는 것이 이 계획의 핵심입니다. 추가적으로 동일한 입력과 프롬프트로 성능을 비교해야 합니다. 
+
 ## 모델 비교 
 
 | 모델명 | 모델 크기 | 특징 | 단점 |
@@ -5,7 +8,7 @@
 | google/gemma-3-1b-it | 1.3B | - Transformer 디코더 기반 Text generation 모델 <br/> - 다양한 양자화 포맷(GGUF 등) 지원 <br/> - 대화 및 지시에 따른 응답 생성에 특화 | - 한국어에 특화되지 않음 |
 | unsloth/Llama-3.2-3B-Instruct-GGUF | 3.21B | - GGUF 파일 제공 <br/> - 코랩 예제 코드 제공 | - 한국어에 특화되지 않음 | 
 | ✅ psymon/KoLlama2-7b  | 7B | - Llama_2_7B 모델을 한국어에 최적화 한 모델 <br/> - Text generation 모델 | - QLoRA, LoRA, Full-Finetuning 등 개선필요 <br/> - gemma 2 모델을 기반으로 하였기에 gemma 3 모델 보다 성능 저조 | 
-| gogamza/kobart-base-v2 | 124M | - korean wiki 등의 한국어 문장을 사용하여 BART(BERT+GPT) 모델을 학습 시킨 모델 <br/> - Text to Text Model | - 다른 LLM 모델들에 비해 성능이 부진 <br/> - 요약용 생성 모델이라 텍스트가 짧으면 결과를 도출하지 않음 |
+| gogamza/kobart-base-v2 | 124M | - korean wiki 등의 한국어 문장을 사용하여 BART(BERT+GPT) 모델을 학습 시킨 모델 <br/> - Text to Text Model <br/> - 여러 이모티콘도 모델에 학습됨 | - 다른 LLM 모델들에 비해 성능이 부진 <br/> - 요약용 생성 모델이라 텍스트가 짧으면 결과를 도출하지 않음 |
 
 ✅ psymon/KoLlama2-7b 선정 이유 : 문맥적인 의미를 모두 바꾸는 복잡한 말투 변환을 하기 위해 어느정도 사이즈가 있고, 여러가지 최적화 및 파인튜닝을 하기에 좋은 모델로 선정. 
 
@@ -42,7 +45,7 @@
 ## 모델을 불러오는 방법 정리 
 
 ### Transformer 라이브러리 사용
-- 장점 : 간편한 설치와 사용, 다양한 모델 지원
+- 장점 : 허깅페이스 기반 간편한 설치와 사용, 다양한 모델 지원
 - 단점 : 높은 메모리 사용, 초기 로딩 시간 오래걸림, 최적화가 제한됨(제한된 양자화)
 ```
 # pip install transformers torch
@@ -52,7 +55,7 @@ import torch
 ```
 
 ### GGUF 파일 로컬 사용
-- 장점 : 인터넷 연결 없이 사용, 하드웨어 최적화(다양한 수준의 양자화), 메모리 효율성 높음(CPU 구동가능)
+- 장점 : 인터넷 연결 없이 사용, 하드웨어 최적화(다양한 수준의 양자화), 메모리 효율성 높음(CPU 또는 저사양 GPU 환경에 적합), llama.cpp등 경량화된 추론엔진에서 작동가능
 - 단점 : 직접 다운로드 필요, 호환성 문제, 저장공간 많이 필요
 
 ```
@@ -60,4 +63,62 @@ import torch
 
 from llama_cpp import Llama
 model_path = "./models/llama-2-7b-chat.Q4_K_M.gguf"
+```
+
+
+## 참고자료
+```
+BartForConditionalGeneration(
+  (model): BartModel(
+    (shared): BartScaledWordEmbedding(30000, 768, padding_idx=3)
+    (encoder): BartEncoder(
+      (embed_tokens): BartScaledWordEmbedding(30000, 768, padding_idx=3)
+      (embed_positions): BartLearnedPositionalEmbedding(1028, 768)
+      (layers): ModuleList(
+        (0-5): 6 x BartEncoderLayer(
+          (self_attn): BartSdpaAttention(
+            (k_proj): Linear(in_features=768, out_features=768, bias=True)
+            (v_proj): Linear(in_features=768, out_features=768, bias=True)
+            (q_proj): Linear(in_features=768, out_features=768, bias=True)
+            (out_proj): Linear(in_features=768, out_features=768, bias=True)
+          )
+          (self_attn_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+          (activation_fn): GELUActivation()
+          (fc1): Linear(in_features=768, out_features=3072, bias=True)
+          (fc2): Linear(in_features=3072, out_features=768, bias=True)
+          (final_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+        )
+      )
+      (layernorm_embedding): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+    )
+    (decoder): BartDecoder(
+      (embed_tokens): BartScaledWordEmbedding(30000, 768, padding_idx=3)
+      (embed_positions): BartLearnedPositionalEmbedding(1028, 768)
+      (layers): ModuleList(
+        (0-5): 6 x BartDecoderLayer(
+          (self_attn): BartSdpaAttention(
+            (k_proj): Linear(in_features=768, out_features=768, bias=True)
+            (v_proj): Linear(in_features=768, out_features=768, bias=True)
+            (q_proj): Linear(in_features=768, out_features=768, bias=True)
+            (out_proj): Linear(in_features=768, out_features=768, bias=True)
+          )
+          (activation_fn): GELUActivation()
+          (self_attn_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+          (encoder_attn): BartSdpaAttention(
+            (k_proj): Linear(in_features=768, out_features=768, bias=True)
+            (v_proj): Linear(in_features=768, out_features=768, bias=True)
+            (q_proj): Linear(in_features=768, out_features=768, bias=True)
+            (out_proj): Linear(in_features=768, out_features=768, bias=True)
+          )
+          (encoder_attn_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+          (fc1): Linear(in_features=768, out_features=3072, bias=True)
+          (fc2): Linear(in_features=3072, out_features=768, bias=True)
+          (final_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+        )
+      )
+      (layernorm_embedding): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+    )
+  )
+  (lm_head): Linear(in_features=768, out_features=30000, bias=False)
+)
 ```
