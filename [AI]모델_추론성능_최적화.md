@@ -38,3 +38,27 @@
 | **PEFT (Parameter-Efficient Fine-Tuning)**  | HuggingFace 기반 | LoRA, Prompt Tuning 등 전체 포함 개념 | 다양한 경량 파인튜닝 기법의 집합 |
 
 ✅ QLoRA 선정 이유 : 사용할 7B 모델은 VRAM 48GB 이상 필요하여 양자화롸 함께 LoRA로 파라미터 업데이트 진행이 적합하다 판단
+
+## 모델을 불러오는 방법 정리 
+
+### Transformer 라이브러리 사용
+- 장점 : 간편한 설치와 사용, 다양한 모델 지원
+- 단점 : 높은 메모리 사용, 초기 로딩 시간 오래걸림, 최적화가 제한됨
+```
+# pip install transformers torch
+
+from transformers import AutoModelForCausalLM, AutoTokenizer
+import torch
+```
+
+
+### GGUF 파일 로컬 사용
+- 장점 : 인터넷 연결 없이 사용, 하드웨어 최적화(양자화), 메모리 효율성 높음
+- 단점 : 직접 다운로드 필요, 호환성 문제, 저장공간 많이 필요
+
+```
+# pip install llama-cpp-python
+
+from llama_cpp import Llama
+model_path = "./models/llama-2-7b-chat.Q4_K_M.gguf"
+```
