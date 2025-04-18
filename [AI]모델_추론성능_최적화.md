@@ -5,7 +5,7 @@
 | google/gemma-3-1b-it | 1.3B | - Transformer 디코더 기반 Text generation 모델 <br/> - 다양한 양자화 포맷(GGUF 등) 지원 <br/> - 대화 및 지시에 따른 응답 생성에 특화 | - 한국어에 특화되지 않음 |
 | unsloth/Llama-3.2-3B-Instruct-GGUF | 3.21B | - GGUF 파일 제공 <br/> - 코랩 예제 코드 제공 | - 한국어에 특화되지 않음 | 
 | ✅ psymon/KoLlama2-7b  | 7B | - Llama_2_7B 모델을 한국어에 최적화 한 모델 <br/> - Text generation 모델 | - QLoRA, LoRA, Full-Finetuning 등 개선필요 <br/> - gemma 2 모델을 기반으로 하였기에 gemma 3 모델 보다 성능 저조 | 
-| gogamza/kobart-base-v2 | 124M | - korean wiki 등의 한국어 문장을 사용하여 BART(BERT+GPT) 모델을 학습 시킨 모델 <br/> - Text to Text Model | - 다른 LLM 모델들에 비해 성능이 부진|
+| gogamza/kobart-base-v2 | 124M | - korean wiki 등의 한국어 문장을 사용하여 BART(BERT+GPT) 모델을 학습 시킨 모델 <br/> - Text to Text Model | - 다른 LLM 모델들에 비해 성능이 부진 <br/> - 요약용 생성 모델이라 텍스트가 짧으면 결과를 도출하지 않음 |
 
 ✅ psymon/KoLlama2-7b 선정 이유 : 문맥적인 의미를 모두 바꾸는 복잡한 말투 변환을 하기 위해 어느정도 사이즈가 있고, 여러가지 최적화 및 파인튜닝을 하기에 좋은 모델로 선정. 
 
