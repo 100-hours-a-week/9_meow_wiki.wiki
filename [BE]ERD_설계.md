@@ -57,7 +57,7 @@
 | content          | `varchar(200)`                            | `NOT NULL`                                                       |        | 게시글 내용 원본(본문)                   |
 | emotion          | `enum('냥', '행복', '호기심', '슬픔', '까칠', '화남')` | `NOT NULL`                                                       |        | 감정 기반 게시글 유형                   |
 | post_type        | `varchar(10)`                             | `NOT NULL`                                                       |        | 작성자의 동물 타입을 받아서 그대로 저장 |
-| fixed_content    | `text`                                    | `NOT NULL`                                                       |        | AI로 말투에 따라 변환된 게시글 내용(수정본)  |
+| fixed_content    | `varchar(400)`                                    | `NOT NULL`                                                       |        | AI로 말투에 따라 변환된 게시글 내용(수정본)  |
 | is_deleted       | `boolean`                                  | `DEFAULT FALSE`                                                  |        | 게시글 삭제 여부 (소프트 딜리트용)       |               |
 | like_count       | `int`                                     | `DEFAULT 0`                                                      |        | 게시글 좋아요 수                         |
 | comment_count    | `int`                                     | `DEFAULT 0`                                                      |        | 게시글 댓글 수                           |
@@ -146,7 +146,7 @@
 | id               | `int`           | `PRIMARY KEY`, `AUTO_INCREMENT`                                       | PK     | 댓글의 고유 식별자                 |
 | user_id          | `int`           | `NOT NULL`, `FOREIGN KEY` → `users(id)`                              | FK     | 댓글 작성자 ID                     |
 | post_id          | `int`           | `NOT NULL`, `FOREIGN KEY` → `posts(id)`                              | FK     | 댓글이 달린 게시글 ID              |
-| content          | `varchar(30)`    | `NOT NULL`                                                           |        | 댓글 본문 (최대 30자)              |
+| content          | `varchar(100)`    | `NOT NULL`                                                           |        | 댓글 본문 (최대 30자)              |
 | is_deleted       | `boolean`        | `DEFAULT FALSE`                                                      |        | 댓글 삭제 여부 (소프트 딜리트용)    |
 | created_at       | `timestamp`     | `DEFAULT CURRENT_TIMESTAMP`                                           |        | 댓글 작성 시간                     |
 
