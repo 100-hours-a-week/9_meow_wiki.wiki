@@ -79,17 +79,6 @@ async def generate_post(req: PostRequest) -> PostResponse:
 - `text`, `animal`, `emotion` 중 하나라도 비어 있을 경우
 - 서버 내부 에러로 AI 모델 응답 실패 시
 
-### 400 (Bad Request)
-
-> 필수 입력값 누락 또는 비어 있음
-
-```json
-{
-  "message": "프롬프트가 비어 있습니다.",
-  "data": null
-}
-
-```
 ### 500 (Server error)
 
 > AI 서버 연결 실패, 모델 응답 실패, 처리 중 예외 발생 등
