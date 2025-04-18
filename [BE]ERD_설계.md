@@ -238,18 +238,16 @@
 | follower_list       | `json`              | `NOT NULL`                                           |        | 현재 사용자를 팔로우하는 사용자들의 ID 리스트 |
 | following_count     | `int`               | `DEFAULT 0`                                          |        | 사용자가 팔로우한 사람 수                  |
 | follower_count      | `int`               | `DEFAULT 0`                                          |        | 사용자를 팔로우한 사람 수                  |
-| updated_at          | `timestamp`          | `DEFAULT CURRENT_TIMESTAMP`, `ON UPDATE CURRENT_TIMESTAMP` |        | 팔로우 상태 최종 업데이트 시각              |
+
 
 
 ### 설명  
 사용자 간 팔로우 관계를 나타내는 테이블로, `follower_id` 사용자가 `following_id` 사용자를 팔로우하고 있다는 정보를 저장합니다.  
 `users` 테이블의 `id`를 외래키로 참조하며, 한 사용자가 여러 명을 팔로우하거나 팔로우받을 수 있는 **N:N 관계**를 표현합니다.  
-`created_at`은 팔로우가 생성된 시점을 기록하며, 향후 알림 기능에 사용될 수 있습니다.  
 
 ### 기능적 역할  
 - 사용자 간의 팔로우 관계를 저장하고, 소셜 기능(팔로잉/팔로워 목록, 피드 필터링 등)을 구현하는 데 사용됩니다.  
 - 팔로우는 사용자 간 N:N 관계이므로 별도의 관계 테이블로 분리하여 설계하였습니다.  
-- `created_at`을 통해 팔로우 시점을 기록하여 향후 알림 기능에 활용 가능합니다.  
 ---
 ## notifications 테이블
 
