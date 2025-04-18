@@ -184,6 +184,7 @@
 |---------------|----------------|------------------------------------------------------------------------|--------|--------------------------------|
 | id            | `int`          | PRIMARY KEY, AUTO_INCREMENT                                           | PK     | 이벤트 게시글 고유 식별자       |
 | user_id       | `int`          | NOT NULL, FOREIGN KEY → users(id)                                     | FK     | 게시글 작성자 ID               |
+| week     | `int`           | NOT NULL                                                              |        | 이벤트 게시글이 속한 주       |
 | image_url     | `text`           | NOT NULL                                                              |        | 이벤트 게시글 이미지 URL        |
 | like_count    | `int`           | DEFAULT 0                                                             |        | 이벤트 게시글의 좋아요 수       |
 | created_at    | `timestamp`      | DEFAULT CURRENT_TIMESTAMP                                             |        | 게시글 생성 시간               |
@@ -298,6 +299,7 @@
 | `start_time`  | `TIMESTAMP`    | `NOT NULL`                                                            |        | 배너 표시 시작 시간            |
 | `end_time`    | `TIMESTAMP`    | `NOT NULL`                                                            |        | 배너 표시 종료 시간            |
 | `content`     | `TEXT`         | `NOT NULL`                                                            |        | 배너 콘텐츠 (배너에 표시할 내용) |
+| week     | `INT`           | NOT NULL                                                              |        | 배너 주차        |
 | `image_url`     | `TEXT`         | `NOT NULL`                                                            |        | 배너 이미지 (배너에 표시할 내용) |
 
 
