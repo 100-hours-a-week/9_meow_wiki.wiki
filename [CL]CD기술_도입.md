@@ -197,11 +197,3 @@ echo "✅ AI 서버 배포 완료"
 - **Slack/Discord 알림 연동** 등 모니터링 강화
 
 ---
-
-## 7. 참고
-
-- 워크플로우 정의: [`/.github/workflows/`](https://github.com/your-org/your-repo/tree/main/.github/workflows)
-- 실제 배포 스크립트: 비공개 저장소 또는 EC2 내부에 배치
-- 관련 리소스: EC2 운영 가이드, SSH 키 관리 정책, 서비스 헬스 체크 정의서
-
----
