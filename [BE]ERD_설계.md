@@ -17,7 +17,7 @@
 | email               | `varchar(30)`        | `NOT NULL`, `UNIQUE`                                 |        | 로그인 및 식별용 이메일                    |
 | nickname            | `varchar(10)`        | `NOT NULL`                                           |        | 사용자 닉네임                              |
 | animal_type         | `enum('cat')`        | `NOT NULL`, `DEFAULT 'cat'`                         |        | 동물 캐릭터 타입 (기본값: 고양이)          |
-| profile_image_url   | `text`               |                                                      |        | 프로필 이미지 URL                          |
+| profile_image_url   |     `varchar(255)`            |                                                      |        | 프로필 이미지 URL                          |
 | is_deleted          | `boolean`            | `DEFAULT FALSE`                                      |        | 계정 삭제 여부 (소프트 딜리트용)           |
 | created_at          | `timestamp`          | `DEFAULT CURRENT_TIMESTAMP`                         |        | 계정 생성 시각                             |
 | updated_at          | `timestamp`          | `DEFAULT CURRENT_TIMESTAMP`, `ON UPDATE CURRENT_TIMESTAMP` |        | 계정 정보 최종 수정 시각                  |
@@ -55,7 +55,7 @@
 | user_id          | `int`                                    | `NOT NULL`, `FOREIGN KEY` → `users.id`                          | FK     | 게시글 작성자 식별자                     |
 | title            | `varchar(20)`                             | `NOT NULL`                                                       |        | 게시글 제목                              |
 | content          | `varchar(200)`                            | `NOT NULL`                                                       |        | 게시글 내용 원본(본문)                   |
-| emotion          | `enum('냥', '행복', '호기심', '슬픔', '까칠', '화남')` | `NOT NULL`                                                       |        | 감정 기반 게시글 유형                   |
+| emotion          | `varchar(10)` | `NOT NULL`                                                       |        | 감정 기반 게시글 유형                   |
 | post_type        | `varchar(10)`                             | `NOT NULL`                                                       |        | 작성자의 동물 타입을 받아서 그대로 저장 |
 | fixed_content    | `varchar(400)`                                    | `NOT NULL`                                                       |        | AI로 말투에 따라 변환된 게시글 내용(수정본)  |
 | is_deleted       | `boolean`                                  | `DEFAULT FALSE`                                                  |        | 게시글 삭제 여부 (소프트 딜리트용)       |               |
@@ -94,8 +94,8 @@
 |------------|--------------|--------------------------------------|--------|----------------------------|
 | id         | `int`        | `PRIMARY KEY`, `AUTO_INCREMENT`     | PK     | 이미지 고유 식별자         |
 | post_id    | `int`        | `NOT NULL`, `FOREIGN KEY → posts.id`| FK     | 게시글 ID                  |
-| image_url  | `text`       | `NOT NULL`                          |        | 이미지 URL                 |
-| sort_order | `int`        | `DEFAULT 0`                         |        | 이미지 순서 (0 ~ 2)        |
+| image_url  | `varchar(255)`       | `NOT NULL`                          |        | 이미지 URL                 |
+| image_order | `int`        | `DEFAULT 0`                         |        | 이미지 순서 (0 ~ 2)        |
 ### 설명
 
 `post_images` 테이블은 하나의 게시글(`posts`)에 최대 3장의 이미지를 첨부할 수 있도록 설계된 테이블입니다.  
@@ -181,7 +181,7 @@
 | id            | `int`          | PRIMARY KEY, AUTO_INCREMENT                                           | PK     | 이벤트 게시글 고유 식별자       |
 | user_id       | `int`          | NOT NULL, FOREIGN KEY → users(id)                                     | FK     | 게시글 작성자 ID               |
 | week     | `int`           | NOT NULL                                                              |        | 이벤트 게시글이 속한 주       |
-| image_url     | `text`           | NOT NULL                                                              |        | 이벤트 게시글 이미지 URL        |
+| image_url     | `varchar(255)`           | NOT NULL                                                              |        | 이벤트 게시글 이미지 URL        |
 | like_count    | `int`           | DEFAULT 0                                                             |        | 이벤트 게시글의 좋아요 수       |
 | created_at    | `timestamp`      | DEFAULT CURRENT_TIMESTAMP                                             |        | 게시글 생성 시간               |
 
@@ -293,9 +293,9 @@
 | `id`          | `INT`       | `PRIMARY KEY, AUTO_INCREMENT`                                          | PK     | 배너 고유 식별자                |
 | `start_time`  | `TIMESTAMP`    | `NOT NULL`                                                            |        | 배너 표시 시작 시간            |
 | `end_time`    | `TIMESTAMP`    | `NOT NULL`                                                            |        | 배너 표시 종료 시간            |
-| `content`     | `TEXT`         | `NOT NULL`                                                            |        | 배너 콘텐츠 (배너에 표시할 내용) |
+| `content`     | `varchar(20)`         | `NOT NULL`                                                            |        | 배너 콘텐츠 (배너에 표시할 내용) |
 | week     | `INT`           | NOT NULL                                                              |        | 배너 주차        |
-| `image_url`     | `TEXT`         | `NOT NULL`                                                            |        | 배너 이미지 (배너에 표시할 내용) |
+| `image_url`     | `varchar(255)`         | `NOT NULL`                                                            |        | 배너 이미지 (배너에 표시할 내용) |
 
 
 ### 설명
