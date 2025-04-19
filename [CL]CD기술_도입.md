@@ -1,70 +1,207 @@
-## (작성 중인 문서 입니다)
+# Continuous Deployment 설계 문서
 
-## CD 방식
+## 1. 개요
 
-Github actions 사용 `.github/workflows/deploy-{fe/be/ai}.yml` 
+본 문서는 GitHub Actions 기반의 **자동 배포 파이프라인(CD)** 설계와 도입 배경, 구성 방식을 상세히 설명합니다.  
+지속적인 실험과 반복 개선이 필수적인 **LLM 기반 기능**의 특성에 대응하기 위해, **신속하고 신뢰할 수 있는 배포 자동화 체계**를 구축하는 것이 핵심 목적입니다.
 
-## CD 도입 이유
+---
 
-### **서비스 특성상 "지속적인 개선"이 필수**
+## 2. CD 도입 배경
 
-LLM 기반 기능은 사용자 반응, 프롬프트 수정, 파라미터 튜닝 등을 자주 반복적으로 테스트해야 함
+### 2.1. LLM 기반 서비스의 구조적 특징
 
-텍스트 처리 결과의 퀄리티는 실사용자 피드백을 통해 계속 미세 조정되어야 함
+대규모 언어 모델(LLM)을 활용한 서비스는 기존의 소프트웨어와 달리, 다음과 같은 특성을 가집니다:
 
-### **실험 → 피드백 → 반영 주기가 짧아야 함**
+- **결과 품질이 모델 자체보다 프롬프트 설계와 튜닝에 의해 크게 좌우됨**
+- **사용자 반응 기반의 빠른 반복 실험이 필요함**
+- **정량적인 테스트보다 정성적인 검증이 더 중요함**
 
-예: 프롬프트를 수정했는데, 사용자가 어떻게 반응하는지 바로 확인해야 함
+따라서 `프롬프트 수정 → 실 사용자 실험 → 개선 반복` 이라는 사이클이 **빠르게 반복**되어야 하며, 이를 뒷받침할 수 있는 **경량 자동 배포 환경**이 요구됩니다.
 
-배포 지연 = 학습 기회 손실
+### 2.2. 수동 배포의 한계
 
-### **수동 배포는 높은 리스크 존재**
+과거에는 수동으로 EC2에 접속해 git pull 및 서비스 재시작 등의 방식으로 배포했으나 다음과 같은 문제점이 있었습니다:
 
-실수로 잘못된 브랜치에서 배포하거나, 빌드 안 하고 실행하는 경우 발생
+- 빌드 누락, 잘못된 브랜치 배포 등 **사소하지만 치명적인 실수 발생**
+- 반복 업무에 따른 **생산성 저하** 및 **속도 지연**
+- 사람마다 배포 방식이 달라 **결과 재현성 부족**
 
-사람 손이 닿는 부분이 많을수록 안정성과 속도 둘 다 떨어짐
+이러한 문제를 해결하기 위해 **GitHub Actions 기반의 자동 배포 파이프라인**을 도입하게 되었습니다.
 
-## Github Actions인 이유
+---
 
-### **GitHub 중심의 협업 구조**
+## 3. GitHub Actions 기반 CD 구성 이유
 
-깃허브 기반으로 협업이 진행되고, GitHub Actions는 그 생태계 안에서 바로 작동하므로 별도 툴 도입 없이 연결됨
+### 3.1. GitHub 중심 협업 구조와의 통합성
 
-### **배포 트리거와 자연스럽게 연결**
+- 모든 코드 변경은 GitHub에서 PR 기반으로 관리되며, Actions는 이 흐름에 자연스럽게 통합됩니다.
+- 별도의 CI/CD 플랫폼 도입 없이 **GitHub 내부 기능만으로 구성 가능**하여 학습 비용이 낮고, 유지보수가 용이합니다.
 
-예: main 브랜치 머지 → 자동으로 EC2 배포
+### 3.2. 명확한 트리거와 자동 흐름
 
-코드 변경을 깔끔하게 감지
+- 예: `main` 브랜치에 PR 병합 → 자동으로 CI/CD 수행
+- PR 승인과 배포가 연결되어 있어 **변경 이력과 배포 내역이 일관성 있게 기록**됩니다.
 
-### **설정과 유지보수가 가볍다**
+### 3.3. 유지보수 최소화, 설정 간소화
 
-Jenkins, GitLab CI처럼 서버/러너 관리 불필요
+- Jenkins, GitLab 등과 달리 **서버/러너 인프라 운영이 필요 없음**
+- 단일 또는 소수의 `.yml` 파일로도 **프로덕션 수준의 자동 배포**를 실현 가능
 
-YAML 한두 파일이면 충분히 프로덕션 수준의 배포 가능 (초기에 빠르게 구축 가능)
+---
 
-## CD 파이프라인 설계
+## 4. CD 파이프라인 구조
 
-### 전체 흐름
-![KakaoTalk_Photo_2025-04-17-14-51-17](https://github.com/user-attachments/assets/1a7f5078-3305-49d1-92fb-7d53ef6cb6db)
+### 4.1. 전체 흐름
 
-```
-[1] GitHub Pull Request to main
+```text
+[1] Pull Request 병합 (main 브랜치)
       ↓
-[2] GitHub Actions - CI 단계 (Build 및 Test 수행)
+[2] CI 단계 (Build & Test)
       ↓
-[3] CI 성공 시
-      └── GitHub Actions - CD 단계 진입
-            ├─ EC2 인스턴스 SSH 접속
-            ├─ 서비스 디렉토리로 이동
-            ├─ git pull로 최신 코드 반영
-            ├─ Build 명령어 실행 (npm, gradlew, pip 등)
-            └─ 서비스 프로세스 재시작 (pm2, nohup, uvicorn 등)
-
-[4] 배포 후 검증
-      ├─ 헬스 체크 수행 (curl, 포트 상태 확인)
-      └─ 간단한 테스트 트래픽 검증
-
-[5] 롤백 전략
-      ├─ 수동 롤백: 이전 커밋 또는 JAR 파일로 복원
-      └─ 자동 롤백: 향후 배포 실패 시 감지 및 복구 스크립트 도입 예정
+[3] CD 단계
+      - EC2 접속
+      - 최신 코드 반영
+      - 빌드 및 서비스 재시작
+      ↓
+[4] 배포 검증
+      - 헬스 체크 및 테스트 트래픽
+      ↓
+[5] 롤백
+      - 수동 or 향후 자동화 예정
 ```
+
+### 4.2. 배포 디스패처 스크립트 (`deploy.sh`)
+
+```bash
+#!/bin/bash
+
+if [ "$1" != "--target" ] || [ -z "$2" ]; then
+  echo "❌ 사용법: ./deploy.sh --target [frontend|backend|ai]"
+  exit 1
+fi
+
+TARGET="$2"
+SCRIPT_PATH="$(dirname "$0")/deploy-$TARGET.sh"
+
+if [ ! -f "$SCRIPT_PATH" ]; then
+  echo "❌ 배포 스크립트가 존재하지 않습니다: $SCRIPT_PATH"
+  exit 1
+fi
+
+echo "🚀 [$TARGET] 배포 스크립트를 실행합니다..."
+bash "$SCRIPT_PATH"
+```
+
+### 4.3. 프론트엔드 배포 스크립트 (`deploy-frontend.sh`)
+
+```bash
+#!/bin/bash
+
+echo "👉 프론트엔드 배포 시작"
+FRONTEND_DIR="/home/ubuntu/apps/frontend"
+FRONTEND_REPO="front-end git repo 주소" # 수정 필요
+NGINX_HTML_PATH="/var/www/html"
+
+if [ ! -d "$FRONTEND_DIR/.git" ]; then
+  git clone $FRONTEND_REPO $FRONTEND_DIR
+fi
+
+cd $FRONTEND_DIR
+git reset --hard
+git pull origin main
+npm install
+npm run build
+npm run export
+
+sudo rm -rf $NGINX_HTML_PATH/*
+sudo cp -r out/* $NGINX_HTML_PATH/
+
+echo "✅ 프론트엔드 배포 완료"
+```
+
+### 4.4. 백엔드 배포 스크립트 (`deploy-backend.sh`)
+
+```bash
+#!/bin/bash
+
+echo "👉 백엔드 배포 시작"
+BACKEND_DIR="/home/ubuntu/apps/backend"
+BACKEND_REPO="back-end git repo 주소" # 수정 필요
+JAR_NAME="app.jar"
+
+if [ ! -d "$BACKEND_DIR/.git" ]; then
+  git clone $BACKEND_REPO $BACKEND_DIR
+fi
+
+cd $BACKEND_DIR
+git reset --hard
+git pull origin main
+./gradlew build -x test
+
+pkill -f $JAR_NAME
+cp build/libs/*.jar $JAR_NAME
+nohup java -jar $JAR_NAME > /home/ubuntu/logs/backend.log 2>&1 &
+
+echo "✅ 백엔드 배포 완료"
+```
+
+### 4.5. AI 서버 배포 스크립트 (`deploy-ai.sh`)
+
+```bash
+#!/bin/bash
+
+echo "👉 AI 서버 배포 시작"
+AI_DIR="/home/ubuntu/apps/ai-server"
+AI_REPO="ai git repo 주소" # 수정 필요
+
+if [ ! -d "$AI_DIR/.git" ]; then
+  git clone $AI_REPO $AI_DIR
+fi
+
+cd $AI_DIR
+git reset --hard
+git pull origin main
+pip install -r requirements.txt
+
+pkill -f "uvicorn"
+nohup uvicorn app.main:app --host 0.0.0.0 --port 8000 > /home/ubuntu/logs/ai.log 2>&1 &
+
+echo "✅ AI 서버 배포 완료"
+```
+
+---
+
+## 5. 배포 검증 및 롤백 전략
+
+### 5.1. 배포 검증
+
+- **헬스 체크 엔드포인트 호출 (e.g., `/health`)**
+- **간단한 테스트 API 호출로 응답 여부 확인**
+- 향후에는 실 트래픽 일부를 새 버전에 보내는 **블루그린/카나리 배포 방식**도 고려 중입니다.
+
+### 5.2. 롤백 전략
+
+| 방식 | 설명 |
+|------|------|
+| 수동 롤백 | 이전 커밋 또는 JAR/Docker 이미지로 복구 |
+| 자동 롤백 (예정) | 배포 실패 또는 헬스 체크 실패 시 자동으로 이전 상태 복원하는 스크립트 도입 예정 |
+
+---
+
+## 6. 향후 계획
+
+- **자동 롤백 로직 추가** (배포 실패 감지 및 복구)
+- **배포 테스트 자동화** (사전 조건 기반 테스트 시나리오 정의)
+- **스테이징 → 프로덕션 이관 전략** 도입 (2단계 배포)
+- **Slack/Discord 알림 연동** 등 모니터링 강화
+
+---
+
+## 7. 참고
+
+- 워크플로우 정의: [`/.github/workflows/`](https://github.com/your-org/your-repo/tree/main/.github/workflows)
+- 실제 배포 스크립트: 비공개 저장소 또는 EC2 내부에 배치
+- 관련 리소스: EC2 운영 가이드, SSH 키 관리 정책, 서비스 헬스 체크 정의서
+
+---
