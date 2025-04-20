@@ -1,3 +1,5 @@
+작성자 : Haebo.seo(서재석)
+
 ## 개요 
 이 문서는 한국어 자연어 처리를 위한 최적의 텍스트 생성 모델을 선정하고 최적화하는 계획을 담고 있습니다. 여러 모델 중 한국어에 최적화된 KoLlama2-7b를 선택했으며, 이 모델을 효율적으로 운영하기 위해 병렬 처리, 모델 양자화, GPU 가속 등의 최적화 기법을 적용할 예정입니다. 또한 하드웨어 리소스 제약을 고려해 QLoRA라는 파인튜닝 방식을 채택하여 메모리 사용량을 줄이면서도 효과적인 학습이 가능하도록 했습니다. 이를 통해 한국어 텍스트 처리에 특화된 모델을 더 빠르고 효율적으로 구현하는 것이 이 계획의 핵심입니다. 추가적으로 동일한 입력과 프롬프트로 성능을 비교해야 합니다. 
 
@@ -67,6 +69,7 @@ model_path = "./models/llama-2-7b-chat.Q4_K_M.gguf"
 
 
 ## 참고자료
+### gogamza/kobart-base-v2 모델 구조 
 ```
 BartForConditionalGeneration(
   (model): BartModel(
@@ -120,5 +123,35 @@ BartForConditionalGeneration(
     )
   )
   (lm_head): Linear(in_features=768, out_features=30000, bias=False)
+)
+```
+
+### psymon/KoLlama2-7b 모델 구조 
+```
+LlamaForCausalLM(
+  (model): LlamaModel(
+    (embed_tokens): Embedding(32000, 4096, padding_idx=0)
+    (layers): ModuleList(
+      (0-31): 32 x LlamaDecoderLayer(
+        (self_attn): LlamaAttention(
+          (q_proj): Linear(in_features=4096, out_features=4096, bias=False)
+          (k_proj): Linear(in_features=4096, out_features=4096, bias=False)
+          (v_proj): Linear(in_features=4096, out_features=4096, bias=False)
+          (o_proj): Linear(in_features=4096, out_features=4096, bias=False)
+        )
+        (mlp): LlamaMLP(
+          (gate_proj): Linear(in_features=4096, out_features=11008, bias=False)
+          (up_proj): Linear(in_features=4096, out_features=11008, bias=False)
+          (down_proj): Linear(in_features=11008, out_features=4096, bias=False)
+          (act_fn): SiLU()
+        )
+        (input_layernorm): LlamaRMSNorm((4096,), eps=1e-06)
+        (post_attention_layernorm): LlamaRMSNorm((4096,), eps=1e-06)
+      )
+    )
+    (norm): LlamaRMSNorm((4096,), eps=1e-06)
+    (rotary_emb): LlamaRotaryEmbedding()
+  )
+  (lm_head): Linear(in_features=4096, out_features=32000, bias=False)
 )
 ```
