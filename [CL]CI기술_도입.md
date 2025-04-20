@@ -104,50 +104,125 @@ CI(지속적 통합)를 도입하면 자동화된 빌드·테스트·코드 검�
 
 ```yaml
 yaml
-name: CI Pipeline for Community Service
+# .github/workflows/ci.yml
+name: CI Pipeline for Community Service  # 워크플로우 이름
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop ]           # main/develop 브랜치에 직접 코드가 푸시될 때 실행
   pull_request:
-    branches: [ main, develop ]
+    branches: [ main, develop ]           # main/develop 브랜치로 향하는 PR이 열리거나 업데이트될 때 실행
 
 jobs:
+  # 1) 프론트엔드 컴포넌트 검증
   frontend:
-    runs-on: ubuntu-latest
+    name: Build & Test Frontend
+    runs-on: ubuntu-latest               # Ubuntu 최신 환경에서 실행
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
-        with:
-          node-version: '16'
-      - run: |
-          cd frontend
-          npm install
-          npm run build
-          npm test
-          npm run lint
+      - name: Checkout code
+        uses: actions/checkout@v3         # 리포지토리 코드를 가져오기
 
-  backend:
+      - name: Set up Node.js
+        uses: actions/setup-node@v3       # Node.js 런타임 설치
+        with:
+          node-version: '16'              # 버전 16 사용
+
+      - name: Install dependencies & build
+        run: |
+          cd frontend                     # 프론트엔드 디렉터리로 이동
+          npm install                     # 라이브러리 설치
+          npm run build                   # 정적 자산 번들링
+
+      - name: Run frontend tests
+        run: |
+          cd frontend
+          npm test                        # 유닛 테스트 실행
+          npm run lint                    # 코드 스타일 검사
+        # TODO: frontend/__tests__/example.spec.js 같은 테스트 파일을 직접 작성해야 합니다.
+
+  # 2) 핵심 백엔드 로직 검증 (DB, 인증 등)
+  backend-core:
+    name: Build & Test Backend Core
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4      # Python 런타임 설치
+        with:
+          python-version: '3.9'            # 버전 3.9 사용
+
+      - name: Install dependencies
+        run: |
+          cd backend-core                  # 백엔드 코어 디렉터리로 이동
+          pip install --upgrade pip        # pip 최신화
+          pip install -r requirements.txt  # 필수 패키지 설치
+
+      - name: Lint & Type‑Check
+        run: |
+          cd backend-core
+          flake8 .                         # 코드 스타일(PEP8) 검사
+          mypy .                           # 타입 안정성 검사
+
+      - name: Run core tests
+        run: |
+          cd backend-core
+          pytest --maxfail=1 --disable-warnings -q  # 단위·통합 테스트 실행
+        # TODO: backend-core/tests/test_core_example.py 같은 테스트 파일을 직접 작성해야 합니다.
+
+  # 3) LLM 변환 전용 FastAPI 서버 검증
+  llm-api:
+    name: Build & Test LLM‑API (FastAPI)
+    runs-on: ubuntu-latest
+    needs: backend-core                  # backend-core 성공 후 실행
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
         with:
           python-version: '3.9'
-      - run: |
-          cd backend
-          pip install -r requirements.txt
-          pytest
-          flake8 .
 
-  community-tests:
-    runs-on: ubuntu-latest
-    needs: [frontend, backend]
-    steps:
-      - uses: actions/checkout@v3
-      - name: API Sanity Tests
+      - name: Install dependencies
         run: |
-          pytest tests/api/test_post_comment.py
-          pytest tests/api/test_llm_conversion.py
+          cd llm-api                       # LLM API 디렉터리로 이동
+          pip install --upgrade pip
+          pip install -r requirements.txt  # OpenAI SDK, Uvicorn 등 설치
+
+      - name: Lint & Type‑Check
+        run: |
+          cd llm-api
+          flake8 .                         # 코드 스타일 검사
+          mypy .                           # 타입 안정성 검사
+
+      - name: Run LLM API tests
+        run: |
+          cd llm-api
+          pytest --maxfail=1 --disable-warnings -q  # 변환 기능 단위 테스트
+        # TODO: llm-api/tests/test_llm_conversion.py 같은 테스트 파일을 직접 작성해야 합니다.
+
+      - name: FastAPI Health Check
+        run: |
+          cd llm-api
+          uvicorn app.main:app --host 127.0.0.1 --port 8000 &  # 서버 기동
+          sleep 5                                               # 기동 대기
+          curl -f http://127.0.0.1:8000/health                  # 헬스 체크
+
+  # 4) 통합 E2E 시나리오 검증
+  community-e2e:
+    name: Community End‑to‑End Tests
+    runs-on: ubuntu-latest
+    needs: [frontend, backend-core, llm-api]  # 앞의 세 컴포넌트 모두 성공 후 실행
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Run E2E Scenarios
+        run: |
+          pytest tests/e2e/test_post_and_convert.py
+        # TODO: tests/e2e/test_post_and_convert.py 파일을 직접 작성해야 합니다.
+
 
 ```
