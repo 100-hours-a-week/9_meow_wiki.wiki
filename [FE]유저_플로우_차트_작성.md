@@ -7,4 +7,4 @@
 > 
 > [👉🏻 자세한 내용 노션에서 보기!](https://jessiesaying.notion.site/1dc2494b69ef80e58bbfd89653e4af18?pvs=4)
 
-![image](https://github.com/user-attachments/assets/52469994-7220-4d01-a85e-bf2b7cceb316)
+![image](https://github.com/user-attachments/assets/5838d4be-26b3-40a0-a1bd-17c82dae26e6)
