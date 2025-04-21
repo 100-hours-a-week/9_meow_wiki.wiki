@@ -67,64 +67,7 @@ from llama_cpp import Llama
 model_path = "./models/llama-2-7b-chat.Q4_K_M.gguf"
 ```
 
-
 ## 참고자료
-### gogamza/kobart-base-v2 모델 구조 
-```
-BartForConditionalGeneration(
-  (model): BartModel(
-    (shared): BartScaledWordEmbedding(30000, 768, padding_idx=3)
-    (encoder): BartEncoder(
-      (embed_tokens): BartScaledWordEmbedding(30000, 768, padding_idx=3)
-      (embed_positions): BartLearnedPositionalEmbedding(1028, 768)
-      (layers): ModuleList(
-        (0-5): 6 x BartEncoderLayer(
-          (self_attn): BartSdpaAttention(
-            (k_proj): Linear(in_features=768, out_features=768, bias=True)
-            (v_proj): Linear(in_features=768, out_features=768, bias=True)
-            (q_proj): Linear(in_features=768, out_features=768, bias=True)
-            (out_proj): Linear(in_features=768, out_features=768, bias=True)
-          )
-          (self_attn_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
-          (activation_fn): GELUActivation()
-          (fc1): Linear(in_features=768, out_features=3072, bias=True)
-          (fc2): Linear(in_features=3072, out_features=768, bias=True)
-          (final_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
-        )
-      )
-      (layernorm_embedding): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
-    )
-    (decoder): BartDecoder(
-      (embed_tokens): BartScaledWordEmbedding(30000, 768, padding_idx=3)
-      (embed_positions): BartLearnedPositionalEmbedding(1028, 768)
-      (layers): ModuleList(
-        (0-5): 6 x BartDecoderLayer(
-          (self_attn): BartSdpaAttention(
-            (k_proj): Linear(in_features=768, out_features=768, bias=True)
-            (v_proj): Linear(in_features=768, out_features=768, bias=True)
-            (q_proj): Linear(in_features=768, out_features=768, bias=True)
-            (out_proj): Linear(in_features=768, out_features=768, bias=True)
-          )
-          (activation_fn): GELUActivation()
-          (self_attn_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
-          (encoder_attn): BartSdpaAttention(
-            (k_proj): Linear(in_features=768, out_features=768, bias=True)
-            (v_proj): Linear(in_features=768, out_features=768, bias=True)
-            (q_proj): Linear(in_features=768, out_features=768, bias=True)
-            (out_proj): Linear(in_features=768, out_features=768, bias=True)
-          )
-          (encoder_attn_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
-          (fc1): Linear(in_features=768, out_features=3072, bias=True)
-          (fc2): Linear(in_features=3072, out_features=768, bias=True)
-          (final_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
-        )
-      )
-      (layernorm_embedding): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
-    )
-  )
-  (lm_head): Linear(in_features=768, out_features=30000, bias=False)
-)
-```
 
 ### psymon/KoLlama2-7b 모델 구조 
 ```
