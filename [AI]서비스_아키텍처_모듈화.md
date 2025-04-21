@@ -171,7 +171,6 @@ ai_server/
 │   ├── local_llm.py            # KoLLaMA2, LLaMA3 등
 │   ├── light_llm.py            # 경량화 모델 (댓글/채팅용)
 │   ├── embed_model.py          # 문서 임베딩 모델
-│   └── face_embedding_model.py # 얼굴 임베딩 모델
 │
 ├── infra/                      # 외부 의존성 (DB, 저장소 등)
 │   ├── vector_db.py            # FAISS 벡터 DB 핸들러
