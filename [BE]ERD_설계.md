@@ -16,7 +16,7 @@
 | id                  | `int`               | `PRIMARY KEY`, `AUTO_INCREMENT`                     | PK     | 사용자 고유 식별자                         |
 | email               | `varchar(30)`        | `NOT NULL`, `UNIQUE`                                 |        | 로그인 및 식별용 이메일                    |
 | nickname            | `varchar(10)`        | `NOT NULL`                                           |        | 사용자 닉네임                              |
-| animal_type         | `enum('cat')`        | `NOT NULL`, `DEFAULT 'cat'`                         |        | 동물 캐릭터 타입 (기본값: 고양이)          |
+| animal_type         | `varchar(10)`        | `NOT NULL`, `DEFAULT 'cat'`                         |        | 동물 캐릭터 타입 (기본값: 고양이)          |
 | profile_image_url   |     `varchar(255)`            |                                                      |        | 프로필 이미지 URL                          |
 | is_deleted          | `boolean`            | `DEFAULT FALSE`                                      |        | 계정 삭제 여부 (소프트 딜리트용)           |
 | created_at          | `timestamp`          | `DEFAULT CURRENT_TIMESTAMP`                         |        | 계정 생성 시각                             |
