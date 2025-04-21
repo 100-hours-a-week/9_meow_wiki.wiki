@@ -247,7 +247,7 @@ fi
 | --- | --- |
 | EC2 | t3.xlarge (vCPU 4, RAM 16GB) / 약 $39 월 (10시간 × 주 5일 기준) |
 | VPC | 퍼블릭 서브넷 사용, 보안그룹으로 포트 제한 관리 |
-| Next.js | GitHub FE repo → git pull → nginx 통해 라우팅 |
+| React | GitHub FE repo → git pull → nginx 통해 라우팅 |
 | Spring Boot | GitHub BE repo → git pull → 내부 API 서버 |
 | FastAPI | GitHub AI repo → git pull → gunicorn으로 실행 |
 | nginx | 80, 443 포트 수신 후 Next.js 트래픽 라우팅 |
