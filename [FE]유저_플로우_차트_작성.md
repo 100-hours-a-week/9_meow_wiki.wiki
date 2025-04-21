@@ -5,4 +5,4 @@
 > 
 > [👉🏻 draw.io에서 보기!](https://drive.google.com/file/d/1LYDXqVM0eqJXtwZjzikYxk4hqqeeDQsu/view?usp=sharing)
 
-![image](https://github.com/user-attachments/assets/34c59efc-12aa-4579-8eaf-5e356b8a540c)
+![image](https://github.com/user-attachments/assets/52469994-7220-4d01-a85e-bf2b7cceb316)
