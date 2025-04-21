@@ -1,8 +1,9 @@
 작성자 : Haebo.seo(서재석)
 
-## 개요 
+# Introduction 
 이 문서는 한국어 자연어 처리를 위한 최적의 텍스트 생성 모델을 선정하고 최적화하는 계획을 담고 있습니다. 여러 모델 중 한국어에 최적화된 KoLlama2-7b를 선택했으며, 이 모델을 효율적으로 운영하기 위해 병렬 처리, 모델 양자화, GPU 가속 등의 최적화 기법을 적용할 예정입니다. 또한 하드웨어 리소스 제약을 고려해 QLoRA라는 파인튜닝 방식을 채택하여 메모리 사용량을 줄이면서도 효과적인 학습이 가능하도록 했습니다. 이를 통해 한국어 텍스트 처리에 특화된 모델을 더 빠르고 효율적으로 구현하는 것이 이 계획의 핵심입니다. 추가적으로 동일한 입력과 프롬프트로 성능을 비교해야 합니다. 
 
+# Model Selection 
 ## 모델 비교 
 
 | 모델명 | 모델 크기 | 특징 | 단점 |
@@ -50,10 +51,13 @@
 - 장점 : 허깅페이스 기반 간편한 설치와 사용, 다양한 모델 지원
 - 단점 : 높은 메모리 사용, 초기 로딩 시간 오래걸림, 최적화가 제한됨(제한된 양자화)
 ```
-# pip install transformers torch
+# pip install transformers
+from transformers import pipeline
+pipe = pipeline("text-generation", model="psymon/KoLlama2-7b")
 
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import torch
+from transformers import AutoTokznizer, AutoModelForCausalLM
+tokenizer = AutoTokenizer.from_pretrained("psymon/KoLlama2-7b")
+model = AutoModelForCausalLM.from_pretrained("psymon/KoLlama2-7b")
 ```
 
 ### GGUF 파일 로컬 사용
@@ -61,13 +65,25 @@ import torch
 - 단점 : 직접 다운로드 필요, 호환성 문제, 저장공간 많이 필요
 
 ```
-# pip install llama-cpp-python
+# pip install huggingface_hub
+from huggingface_hub import snapshot_download
+import subprocess
 
-from llama_cpp import Llama
-model_path = "./models/llama-2-7b-chat.Q4_K_M.gguf"
+snapshot_download(
+    repo_id="psymon/KoLlama2-7b", ...  # base 모델을 허깅페이스에서 다운 받는다. 
+subprocess.run([
+    "python3", "llama.cpp/convert_hf_to_gguf.py", ... 
 ```
 
-## 참고자료
+## 참고자료 
+### psymon/KoLlama2-7b 양자화 용량 비교 
+| 모델 버전              | 파일 경로                                          | 파일 크기 (MB) |
+|----------------------|--------------------------------------------------|-------------|
+| Original (float32)   | KoLlama2-7b/KoLlama2-7b.gguf                     | 26.95GB     |
+| Q4_0 Quantized       | KoLlama2-7b/quantized/KoLlama2-7b-q4_0.gguf      | 3.83GB      |
+| Q4_1 Quantized       | KoLlama2-7b/quantized/KoLlama2-7b-q4_1.gguf      | 4.24GB      |
+| Q5_0 Quantized       | KoLlama2-7b/quantized/KoLlama2-7b-q5_0.gguf      | 4.65GB      |
+| Q8_0 Quantized       | KoLlama2-7b/quantized/KoLlama2-7b-q8_0.gguf      | 7.16GB      |
 
 ### psymon/KoLlama2-7b 모델 구조 
 ```
@@ -97,4 +113,34 @@ LlamaForCausalLM(
   )
   (lm_head): Linear(in_features=4096, out_features=32000, bias=False)
 )
+```
+
+### psymon/KoLlama2-7b 저장된 파일 구조 
+```
+Qmodel/
+├── install.sh                         # 의존성 설치 및 llama.cpp 빌드 스크립트
+├── convert_to_gguf.py                 # HF 모델 → GGUF 변환 스크립트
+├── quantize_all.py                    # GGUF 모델 양자화 스크립트
+├── requirements.txt                   # Python 의존성 명세 (transformers, hf-hub 등)
+
+├── KoLlama2-7b/                       # Hugging Face 모델 다운로드 경로
+│   ├── config.json                    # 모델 설정 파일
+│   ├── tokenizer.model                # SentencePiece tokenizer
+│   ├── model.safetensors              # PyTorch 모델 가중치
+│   ├── KoLlama2-7b.gguf               # GGUF 포맷으로 변환된 원본 (float32)
+│   └── quantized/                     # 양자화된 모델 저장 폴더
+│       ├── KoLlama2-7b-q4_0.gguf      # Q4_0 양자화 버전
+│       ├── KoLlama2-7b-q4_1.gguf      # Q4_1 양자화 버전
+│       ├── KoLlama2-7b-q5_0.gguf      # Q5_0 양자화 버전
+│       └── KoLlama2-7b-q8_0.gguf      # Q8_0 양자화 버전
+
+├── llama.cpp/                         # llama.cpp GitHub 저장소 클론
+│   ├── CMakeLists.txt
+│   ├── convert_hf_to_gguf.py          # GGUF 변환용 스크립트
+│   ├── cmake-build/                   # 빌드 아티팩트 (실행 파일 포함)
+│   │   └── bin/
+│   │       ├── llama-quantize         # 양자화 실행 파일
+│   │       ├── llama-cli              # CLI 추론 실행 파일
+│   │       └── llama-server           # HTTP API 서버 실행 파일
+
 ```
