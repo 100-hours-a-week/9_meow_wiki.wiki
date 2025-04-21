@@ -65,6 +65,7 @@ FastAPI 라우터에서 입력을 수신하고, 각 모델에 맞는 처리 로�
 | **분리 이유**   | - 실시간 스트림 특화<br>- 초경량 모델 기반<br>- 댓글보다 높은 빈도 대응 목적 |
 
 #### 아키텍처
+<img width="729" alt="image" src="https://github.com/user-attachments/assets/4c581956-1794-473a-9afb-fcad3061aeda" />
 
 
 ---
