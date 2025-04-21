@@ -119,7 +119,48 @@ feature → dev → release → main
       - 헬스 체크 및 테스트 트래픽
       ↓
 [5] 롤백
-      - 수동 or 향후 자동화 예정
+```
+
+`.github/workflows/cd.yml`
+```yml
+name: Deploy to EC2
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      target:
+        description: '배포 대상 (frontend | backend | ai)'
+        required: true
+        default: 'frontend'
+        type: choice
+        options:
+          - frontend
+          - backend
+          - ai
+
+jobs:
+  deploy:
+    name: Deploy via SSH
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout this repo
+        uses: actions/checkout@v3
+
+      - name: Set up SSH agent
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
+
+      - name: Deploy to EC2 via SSH
+        run: |
+          ssh -o StrictHostKeyChecking=no ubuntu@${{ secrets.EC2_HOST }} << EOF
+            cd ~/scripts
+            bash deploy.sh --target ${{ github.event.inputs.target || 'frontend' }}
+          EOF
 ```
 
 ### 6.2. 배포 디스패처 스크립트 (`deploy.sh`)
