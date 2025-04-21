@@ -249,6 +249,54 @@ jobs:
 ```
 ## 6. 브랜치 전략과 테스팅 수행
 ![image](https://github.com/user-attachments/assets/c0106129-822b-4ae6-acd3-8f48dd91fbb4)
+## 7. 테스트케이스 설계
+### 1. 프론트엔드 unit test
+```
+// cypress/integration/ui_interaction.spec.js
+import 'cypress-file-upload';
 
+describe('Next.js UI Interaction Tests', () => {
+  beforeEach(() => {
+    // 테스트 전 항상 홈으로
+    cy.visit('/');
+  });
+
+  it('텍스트 박스에 글 입력 후 값 확인', () => {
+    // 예: 댓글 입력란
+    cy.get('[data-cy=comment-input]')
+      .type('안녕하세요!')
+      .should('have.value', '안녕하세요!');
+  }); //cy.get(...).type(...)으로 입력하고, .should('have.value', ...)로 실제 값 반영 확인
+
+  it('프로필 사진 업로드 시 미리보기 노출', () => {
+    // 프로필 페이지로 이동
+    cy.visit('/profile');
+    // 파일 선택
+    cy.get('[data-cy=file-input]').attachFile('test-image.jpg');
+    // 업로드 후 미리보기(img 태그)에 src가 data:image인지 확인
+    cy.get('[data-cy=avatar-preview]')
+      .should('have.attr', 'src')
+      .and('match', /^data:image\//);
+  });
+
+  it('버튼 클릭 후 페이지 이동', () => {
+    // 예: 댓글 작성 페이지 → 댓글 목록으로 리다이렉트
+    cy.visit('/comments/new');
+    cy.get('[data-cy=comment-input]').type('테스트 댓글');
+    cy.get('[data-cy=submit-button]').click();
+    // 클릭 후 URL 확인
+    cy.url().should('include', '/comments');
+    // 댓글 목록에 방금 작성한 내용이 보이는지
+    cy.contains('.comment-item', '테스트 댓글').should('exist');
+  });
+
+  it('네비게이션 링크 클릭 시 올바른 페이지로 이동', () => {
+    // 예: 헤더 내 "Home" / "Comments" 링크
+    cy.get('[data-cy=nav-comments]').click();
+    cy.url().should('include', '/comments');
+    cy.get('h1').should('contain', 'Comments');
+  });
+});
+```
 
 
