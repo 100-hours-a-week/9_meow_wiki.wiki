@@ -90,6 +90,7 @@
     ```
 - gunicorn: FastAPI 실행 서버
 - MySQL: 데이터베이스
+- S3 bucket: 사진 등 정적 파일 저장.
 
 ### 배포 개요
 
@@ -128,6 +129,7 @@
 |------|--------|----------|
 | GitHub FE/BE/AI 브랜치 상태 확인 | A | ⭕️ / ❌ |
 | EC2 인스턴스 SSH 접속 확인 | A | ⭕️ / ❌ |
+| S3 연결 확인 | A | ⭕️ / ❌ |
 | `git pull`로 소스 최신화 | A | ⭕️ / ❌ |
 | 서비스 재시작 (Next.js, Spring Boot, FastAPI) | A | ⭕️ / ❌ |
 | DB 연결 확인 | A | ⭕️ / ❌ |
@@ -161,6 +163,7 @@
 | nginx | 80, 443 포트 수신 후 Next.js 트래픽 라우팅 |
 | gunicorn | FastAPI 비동기 처리용 WSGI 서버 |
 | MySQL | 내부 데이터베이스로 사용자/로그/세션 저장 |
+| S3 bucket | 사진 등 정적 파일 저장 |
 
 ```
 EC2 인스턴스 운영 조건
