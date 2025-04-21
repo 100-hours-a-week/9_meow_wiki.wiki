@@ -168,6 +168,7 @@ LlamaForCausalLM(
 | **KoE5**        | [nlpai-lab/KoE5](https://huggingface.co/nlpai-lab/KoE5) |
 | **KLUE-RoBERTa**| [klue/roberta-base](https://huggingface.co/klue/roberta-base) |
 | **KLUE-BERT**   | [klue/bert-base](https://huggingface.co/klue/bert-base) |
+| **KoSimCSE-roberta**✅   | [BM-K/KoSimCSE-roberta](https://huggingface.co/BM-K/KoSimCSE-roberta) |
 
 ---
 
@@ -178,6 +179,7 @@ LlamaForCausalLM(
 | KoE5           | 559,890,432        | 2135.81             |
 | KLUE-RoBERTa   | 110,618,112        | 421.97              |
 | KLUE-BERT      | 110,617,344        | 421.97              |
+| KoSimCSE-roberta    | 110,618,112        | 421.97              |
 
 ---
 
@@ -190,6 +192,7 @@ LlamaForCausalLM(
 | KoE5           | 0.8211                      |
 | KLUE-RoBERTa   | 0.0705                      |
 | KLUE-BERT      | 0.0198                      |
+| KoSimCSE-roberta    | 0.0200                 |
 
 ---
 
@@ -202,6 +205,7 @@ LlamaForCausalLM(
 | KoE5           | 0.9053               |
 | KLUE-RoBERTa   | 0.5713               |
 | KLUE-BERT      | 0.5612               |
+| KoSimCSE-roberta    | 0.9136              |
 
 ---
 
@@ -212,33 +216,22 @@ LlamaForCausalLM(
 | KoE5           | 2.63           |
 | KLUE-RoBERTa   | 0.42           |
 | KLUE-BERT      | 0.41           |
+| KoSimCSE-roberta    | 0.47          |
 
 
 ---
 
-## GPU 메모리 사용량 (추론 시)
 
-> 단일 배치, 평균 사용량 기준 (CUDA 기준)
 
-| 모델명         | GPU 메모리 사용량 (MB) |
-|----------------|-------------------------|
-| KoE5           | 0.0                     |
-| KLUE-RoBERTa   | 0.0                     |
-| KLUE-BERT      | 0.0                     |
+### 선택 이유
 
-> 실제 사용 GPU에 따라 값은 다를 수 있으며, 매우 적은 배치로 실험된 수치.
+현재 서비스에서 실시간 유사 문장 검색 및 감정 기반 포스팅 문맥 구성 등 **임베딩 속도와 정확도를 모두 고려해야 하는 상황**에서,  
+`BM-K/KoSimCSE-roberta`는 다음과 같은 이유로 채택되었습니다:
 
----
-
-## 요약
-
-- **KoE5**는 가장 높은 정확도와 큰 모델 크기 및 느린 속도를 보입니다.
-- **KLUE-RoBERTa**, **KLUE-BERT**는 가볍고 빠르며, 정확도는 KoE5에 비해 낮지만 추론 속도가 빠릅니다.
-- **사용 목적**에 따라 선택이 달라질 수 있습니다:
-  - **정확도 우선**: KoE5
-  - **속도 우선, 실시간 임베딩**: KLUE-BERT 또는 KLUE-RoBERTa
+- KoE5보다 **정확도가 더 높음**
+- 5배 이상 **빠른 임베딩 처리 시간**
+- **경량화 모델**이라 배포, 운영 측면에서 매우 유리
 
 ---
 
-*테스트 환경: Google Colab + PyTorch (CUDA), Sentence 수 6개 기준*
-
+🧪 *테스트 환경: Google Colab + PyTorch (CUDA), Sentence 수 6개 기준*
