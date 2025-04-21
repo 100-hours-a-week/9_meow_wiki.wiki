@@ -23,11 +23,32 @@ POST /generate/post → [FastAPI 서버]
 
 # 2. **API의 입력과 출력 형식 명세**
 
+## `/generate/post` – 게시글 문맥 + 말투 변환 API 명세
+
+
+## 기능 개요
+
+이 API는 사용자가 작성한 일반 텍스트를 감정(`emotion`) 및 사용자 동물 설정(`post_type`)에 따라  
+*캐릭터 말투(content)**로 변환해주는 기능을 수행합니다.  
+
+백엔드는 비동기 방식으로 AI 서버의 `/generate/post` 엔드포인트를 호출하며,  
+AI 서버는 고성능 LLM과 벡터 DB 기반 RAG를 통해 스타일이 적용된 텍스트를 생성합니다.
+
+
+## 백엔드와의 연동 구조
+
+| 구성 항목         | 설명                                                                   |
+|------------------|------------------------------------------------------------------------|
+| 백엔드 API       | `{백엔드 주소}/generate/post`                                           |
+| 호출 방식        | 비동기 처리 예정                                                        |
+| AI 서버 엔드포인트 | `/generate/post` (FastAPI 기반 비동기 처리)                              |
+| 역할             | 사용자의 원문 포스팅을 감정과 동물 스타일에 맞춰 변환된 캐릭터 문장 생성 |
+
 `/generate/post` -post
 ```json
 {  
    "text": "아침 날씨가 정말 좋았다!\n점심으로는 맛있는 고등어구이를 먹었다.\n오랜만에 기분 좋은 하루였다.",
-   "animal": "고양이", 
+   "post_type": "고양이", 
    "emotion": "기쁨"
 }
 ```
@@ -37,7 +58,7 @@ POST /generate/post → [FastAPI 서버]
 
 인간의 시점으로 작성한 사용자의 포스팅 본문 내용
 
-### 2.animal
+### 2.post_type
 `type`: string
 
 회원가입 당시 설정한 동물
@@ -55,7 +76,7 @@ fast api 설계 예시
 ```python
 @router.post("/generate/post", response_model=PostResponse)
 async def generate_post(req: PostRequest) -> PostResponse:
-        prompt_template = prompt_emotion(req.emotion)
+        prompt_template = prompt_emotion(req.post_type)
         example = retrieve(req.text)
         full_prompt = prompt_template.format(
             user_text=req.text,
@@ -92,8 +113,6 @@ async def generate_post(req: PostRequest) -> PostResponse:
 ```
 
 ## 3. **서비스 전체 구조에서 API의 역할과 연동 관계**
-
-## 3. 서비스 전체 구조에서 AI API의 역할과 연동 관계
 
 ### 시스템 내 AI 서버의 위치와 역할
 
