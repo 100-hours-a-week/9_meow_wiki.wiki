@@ -83,6 +83,7 @@ CI(지속적 통합)를 도입하면 자동화된 빌드·테스트·코드 검�
     - **프론트엔드**: `npm test`, `npm run lint`
     - **백엔드/API**: `pytest`, `flake8`
     - **커뮤니티 특화 테스트**
+        - 게시글 작성 → 게시글 업로드 확인  
         - 댓글 작성 → LLM 변환 결과 검증
         - 게시글 조회 → 응답 스키마 검사
 5. **산출물 저장** 
@@ -99,6 +100,26 @@ CI(지속적 통합)를 도입하면 자동화된 빌드·테스트·코드 검�
     - Slack 연동 액션으로 실시간 팀 알림
 7. **브랜치 전략**
     - 안정화된 `main`/`develop` 브랜치에서만 자동 빌드·테스트 수행
+
+```mermaid
+flowchart TD
+  A["push / pull_request"]
+  B["Unit Tests<br/>• Frontend: 컴포넌트 렌더링, Lint<br/>• Backend‑Core: 함수 로직, Lint<br/>• LLM‑API: 변환 함수, Lint"]
+  C["Integration Tests<br/>• Backend‑Core: DB read/write, 인증 흐름<br/>• LLM‑API: API 라우터 ↔ 변환 로직"]
+  D["E2E Tests<br/>• 게시글 생성 → 댓글 작성 → 변환 결과 검증<br/>• UI ↔ API 전체 플로우"]
+  E["Store Artifacts<br/>• 빌드 결과물<br/>• 테스트 리포트(.xml, .json)"]
+
+  A --> B
+  B --> C
+  C --> D
+  D --> E
+
+  style A fill:#f2f2f2,stroke:#333,stroke-width:3px,color:#000,font-weight:bold
+  style B fill:#cce5ff,stroke:#005cbf,stroke-width:3px,color:#000,font-weight:bold
+  style C fill:#d4edda,stroke:#155724,stroke-width:3px,color:#000,font-weight:bold
+  style D fill:#f8d7da,stroke:#721c24,stroke-width:3px,color:#000,font-weight:bold
+  style E fill:#e2e3e5,stroke:#6c757d,stroke-width:3px,color:#000,font-weight:bold
+```
 
 ## 5. 예시 워크플로우 (`.github/workflows/ci.yml`)
 
@@ -222,10 +243,12 @@ jobs:
       - name: Run E2E Scenarios
         run: |
           pytest tests/e2e/test_post_and_convert.py
-        # TODO: tests/e2e/test_post_and_convert.py 파일을 직접 작성해야 합니다.
+        # TODO: tests/e2e/test_post_and_convert.py #파일을 직접 작성해야 합니다.
 
 
 ```
-
+## 6. 브랜치 전략과 테스팅 수행
 ![image](https://github.com/user-attachments/assets/c0106129-822b-4ae6-acd3-8f48dd91fbb4)
+
+
 
