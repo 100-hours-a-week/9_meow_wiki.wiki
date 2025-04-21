@@ -100,7 +100,7 @@ CI(지속적 통합)를 도입하면 자동화된 빌드·테스트·코드 검�
     - Slack 연동 액션으로 실시간 팀 알림
 7. **브랜치 전략**
     - 안정화된 `main`/`develop` 브랜치에서만 자동 빌드·테스트 수행
-
+8. **CI 흐름도**
 ```mermaid
 flowchart TD
   A["push / pull_request"]
@@ -249,7 +249,7 @@ jobs:
 ```
 ## 6. 브랜치 전략과 테스팅 수행
 ![image](https://github.com/user-attachments/assets/c0106129-822b-4ae6-acd3-8f48dd91fbb4)
-## 7. 테스트케이스 설계
+## 7. 테스트케이스 설계 - 진행중
 ### 1. 프론트엔드 unit test
 ```
 // cypress/integration/ui_interaction.spec.js
