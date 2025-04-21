@@ -2,7 +2,7 @@
 
 현재 프로젝트는 **BigBang 배포 방식**을 사용합니다.
 
-이는 모든 애플리케이션 컴포넌트를 한 번에 배포하는 방식으로, 프론트엔드(Next.js), 백엔드(Spring Boot), AI 서버(FastAPI)가 동시에 하나의 EC2 인스턴스 내에서 구동됩니다.
+이는 모든 애플리케이션 컴포넌트를 한 번에 배포하는 방식으로, 프론트엔드(React), 백엔드(Spring Boot), AI 서버(FastAPI)가 동시에 하나의 EC2 인스턴스 내에서 구동됩니다.
 
 각 컴포넌트는 GitHub에서 `git pull`로 가져와 실행됩니다.
 
@@ -66,7 +66,7 @@
     ```
     리소스 사양 선택 이유
     
-    본 서비스는 프론트엔드(Next.js), 백엔드(Spring Boot), AI 서버(FastAPI) 등 주요 구성 요소가 모두 단일 EC2 인스턴스 내에서 구동되는 구조를 갖고 있습니다. 
+    본 서비스는 프론트엔드(React), 백엔드(Spring Boot), AI 서버(FastAPI) 등 주요 구성 요소가 모두 단일 EC2 인스턴스 내에서 구동되는 구조를 갖고 있습니다. 
     각 컴포넌트는 개별적으로도 일정 수준 이상의 CPU 및 메모리 자원을 요구합니다.
     
     이를 고려하여, 다음과 같은 기준에 따라 인스턴스 사양을 결정하였습니다.
@@ -78,12 +78,12 @@
     또한, t3 계열은 버스트 성능 기반의 인스턴스로, 기본 사용량을 넘는 트래픽 처리에도 유연하게 대응할 수 있다는 장점이 있습니다.
     ```
     
-- nginx: 리버스 프록시, Next.js 라우팅
+- nginx: 리버스 프록시, React 라우팅
 
     ```
     리버스 프록시는 백엔드 서버, 데이터 베이스를 운영하는 상황에서 보안상 매우 권장되는 기술으로, 빅뱅 배포에 도입하였습니다.
 
-    1. 도메인 관리 및 라우팅: 하나의 도메인으로 여러 백엔드 서비스(NextJS, Spring Boot, FastAPI 등)를 구분해 요청을 분배할 수 있으므로, 복잡한 도메인 관리와 URL 라우팅을 효과적으로 수행할 수 있습니다.
+    1. 도메인 관리 및 라우팅: 하나의 도메인으로 여러 백엔드 서비스(React, Spring Boot, FastAPI 등)를 구분해 요청을 분배할 수 있으므로, 복잡한 도메인 관리와 URL 라우팅을 효과적으로 수행할 수 있습니다.
     2. 보안 강화: SSL 종료(HTTPS 인증서 관리)와 같은 보안 기능을 중앙에서 처리할 수 있어, 각 백엔드 서버가 개별적으로 보안 설정을 관리할 필요가 줄어듭니다.
     3. 부하 분산 및 안정성: 트래픽이 많은 경우 여러 서버로 부하를 분산시키거나, 장애 발생 시 트래픽을 즉시 다른 서버로 우회할 수 있어 서비스 안정성을 높일 수 있습니다.
     4. 캐싱 및 압축: 정적 리소스의 캐싱, 응답 압축 등을 리버스 프록시에서 처리하여 백엔드 서버의 부담을 줄일 수 있습니다.
@@ -142,13 +142,103 @@
 
 - 예상 시간: 약 5~10분
 - 사전 안내: 배포 하루 전 사용자 팝업 또는 공지 배너
-- 롤백 전략: EC2 AMI 스냅샷을 이용한 전체 롤백
+- 롤백 전략: 배포 전 프론트엔드 정적 파일, 백엔드 JAR 파일, AI 서버 코드(`server.py`)를 `~/rollback` 경로에 자동 백업하고,  
+  헬스체크 실패 시 이를 이용해 **자동 롤백** 처리 (`deploy.sh` 내부에서 실행)
 
+### `deploy.sh`
+
+```
+#!/bin/bash
+
+set -e
+
+echo "📁 설정 파일 존재 여부 확인"
+[ -f ~/backend/src/main/resources/application.yml ] && echo "✔ backend 설정 OK"
+[ -f ~/ai/.env ] && echo "✔ AI 서버 설정 OK"
+
+
+echo "📦 백업 경로 설정"
+
+TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+BACKUP_ROOT=~/backup/$TIMESTAMP
+mkdir -p "$BACKUP_ROOT"
+
+echo "📥 Git Pull 실행"
+cd ~/frontend && git pull origin main
+cd ~/backend && git pull origin main
+cd ~/ai && git pull origin main
+
+echo "🗃 기존 파일 백업 시작 → $BACKUP_ROOT"
+
+# 프론트엔드 정적 파일
+sudo mkdir -p "$BACKUP_ROOT/frontend"
+sudo cp -r /var/www/html/* "$BACKUP_ROOT/frontend/"
+
+# 백엔드 JAR 파일
+cp ~/app/app.jar "$BACKUP_ROOT/app.jar"
+
+# FastAPI 서버 코드
+cp ~/app/ai/server.py "$BACKUP_ROOT/server.py"
+
+echo "📦 React 프론트엔드 빌드 및 배포"
+cd ~/frontend
+npm install
+npm run build
+sudo rm -rf /var/www/html/*
+sudo cp -r build/* /var/www/html/
+
+echo "⚙️ Spring Boot 빌드 및 재시작"
+cd ~/backend
+./gradlew bootJar
+pkill -f 'java -jar' || true
+cp build/libs/backend-*.jar ~/app/app.jar
+nohup java -jar ~/app/app.jar > ~/logs/backend.log 2>&1 &
+
+echo "⚙️ FastAPI (uvicorn) 재시작"
+cd ~/ai
+pkill -f 'uvicorn' || true
+cp server.py ~/app/ai/server.py
+cd ~/app/ai
+nohup uvicorn server:app --host 0.0.0.0 --port 8000 > ~/logs/ai.log 2>&1 &
+
+echo "🔁 Nginx 리로드"
+sudo nginx -t && sudo systemctl reload nginx
+
+echo "⏳ 10초 대기 후 헬스체크 시작..."
+sleep 10
+
+HEALTH=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/healthcheck)
+
+if [ "$HEALTH" != "200" ]; then
+  echo "❌ 헬스체크 실패! 롤백 시작"
+
+  echo "🔁 백엔드 롤백"
+  pkill -f 'java -jar'
+  cp "$BACKUP_ROOT/app.jar" ~/app/app.jar
+  nohup java -jar ~/app/app.jar > ~/logs/app_rollback.log 2>&1 &
+
+  echo "🔁 프론트엔드 롤백"
+  sudo rm -rf /var/www/html/*
+  sudo cp -r "$BACKUP_ROOT/frontend/"* /var/www/html/
+
+  echo "🔁 FastAPI 롤백"
+  pkill -f 'uvicorn'
+  cp "$BACKUP_ROOT/server.py" ~/app/ai/server.py
+  cd ~/app/ai
+  nohup uvicorn server:app --host 0.0.0.0 --port 8000 > ~/logs/ai_rollback.log 2>&1 &
+
+  echo "🚨 롤백 완료"
+  exit 1
+else
+  echo "✅ 배포 성공"
+fi
+
+```
 
 ## 3. 구성도 및 명세
 
 ### 다이어그램
-![arch-1](https://github.com/user-attachments/assets/c76ae087-0bdf-42c3-b217-a844c2cf6db0)
+![temp drawio](https://github.com/user-attachments/assets/365a62b3-e937-4107-abf9-1d71dc29bda4)
 
 
 ### 리소스 상세 명세
