@@ -190,10 +190,12 @@ bash "$SCRIPT_PATH"
 ```bash
 #!/bin/bash
 
-echo "👉 프론트엔드 배포 시작"
+echo "👉 프론트엔드 Rolling 배포 시작"
 FRONTEND_DIR="/home/ubuntu/apps/frontend"
-FRONTEND_REPO="front-end git repo 주소" # 수정 필요
-NGINX_HTML_PATH="/var/www/html"
+FRONTEND_REPO="frontend git repo 주소" # 수정 필요
+DEPLOY_PATH="/var/www"
+NEW_BUILD_DIR="$DEPLOY_PATH/html-next"
+CURRENT_LINK="$DEPLOY_PATH/html"
 
 if [ ! -d "$FRONTEND_DIR/.git" ]; then
   git clone $FRONTEND_REPO $FRONTEND_DIR
@@ -206,10 +208,22 @@ npm install
 npm run build
 npm run export
 
-sudo rm -rf $NGINX_HTML_PATH/*
-sudo cp -r out/* $NGINX_HTML_PATH/
+# 새로운 빌드 디렉토리 준비
+sudo rm -rf "$NEW_BUILD_DIR"
+sudo mkdir -p "$NEW_BUILD_DIR"
+sudo cp -r out/* "$NEW_BUILD_DIR"
 
-echo "✅ 프론트엔드 배포 완료"
+# 헬스체크: 예를 들어 index.html 존재 여부
+if [ ! -f "$NEW_BUILD_DIR/index.html" ]; then
+  echo "❌ 새 빌드 유효성 검사 실패"
+  exit 1
+fi
+
+# 심볼릭 링크 스위칭 (무중단 적용)
+sudo ln -sfn "$NEW_BUILD_DIR" "$CURRENT_LINK"
+sudo systemctl reload nginx
+
+echo "✅ 프론트엔드 Rolling 배포 완료"
 ```
 
 ### 6.4. 백엔드 배포 스크립트 (`deploy-backend.sh`)
@@ -217,10 +231,12 @@ echo "✅ 프론트엔드 배포 완료"
 ```bash
 #!/bin/bash
 
-echo "👉 백엔드 배포 시작"
+echo "👉 백엔드 Rolling 배포 시작"
 BACKEND_DIR="/home/ubuntu/apps/backend"
-BACKEND_REPO="back-end git repo 주소" # 수정 필요
+BACKEND_REPO="backend git repo 주소" # 수정 필요
 JAR_NAME="app.jar"
+TEMP_PORT=9090
+MAIN_PORT=8080
 
 if [ ! -d "$BACKEND_DIR/.git" ]; then
   git clone $BACKEND_REPO $BACKEND_DIR
@@ -231,11 +247,29 @@ git reset --hard
 git pull origin main
 ./gradlew build -x test
 
-pkill -f $JAR_NAME
 cp build/libs/*.jar $JAR_NAME
-nohup java -jar $JAR_NAME > /home/ubuntu/logs/backend.log 2>&1 &
 
-echo "✅ 백엔드 배포 완료"
+# 임시 포트에서 실행 (기존 서비스 영향 없음)
+nohup java -jar $JAR_NAME --server.port=$TEMP_PORT > /home/ubuntu/logs/backend-temp.log 2>&1 &
+
+echo "⏳ 헬스체크 중..."
+sleep 10
+HEALTH=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:$TEMP_PORT/actuator/health)
+
+if [ "$HEALTH" != "200" ]; then
+  echo "❌ 새 인스턴스 헬스체크 실패. 배포 중단."
+  pkill -f "server.port=$TEMP_PORT"
+  exit 1
+fi
+
+# 기존 프로세스 종료 및 새 포트로 실행
+pkill -f "server.port=$MAIN_PORT"
+nohup java -jar $JAR_NAME --server.port=$MAIN_PORT > /home/ubuntu/logs/backend.log 2>&1 &
+
+# 임시 포트 종료
+pkill -f "server.port=$TEMP_PORT"
+
+echo "✅ 백엔드 Rolling 배포 완료"
 ```
 
 ### 6.5. AI 서버 배포 스크립트 (`deploy-ai.sh`)
@@ -243,9 +277,11 @@ echo "✅ 백엔드 배포 완료"
 ```bash
 #!/bin/bash
 
-echo "👉 AI 서버 배포 시작"
+echo "👉 AI 서버 Rolling 배포 시작"
 AI_DIR="/home/ubuntu/apps/ai-server"
 AI_REPO="ai git repo 주소" # 수정 필요
+APP_NAME="ai-server"
+ENTRY="app.main:app"
 
 if [ ! -d "$AI_DIR/.git" ]; then
   git clone $AI_REPO $AI_DIR
@@ -256,10 +292,12 @@ git reset --hard
 git pull origin main
 pip install -r requirements.txt
 
-pkill -f "uvicorn"
-nohup uvicorn app.main:app --host 0.0.0.0 --port 8000 > /home/ubuntu/logs/ai.log 2>&1 &
+# pm2 무중단 재시작
+pm2 start uvicorn --name $APP_NAME --interpreter=python3 --   -m $ENTRY --host 0.0.0.0 --port 8000 --log-level info
 
-echo "✅ AI 서버 배포 완료"
+pm2 reload $APP_NAME --update-env
+
+echo "✅ AI 서버 Rolling 배포 완료"
 ```
 
 ---
