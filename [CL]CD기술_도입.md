@@ -121,6 +121,45 @@ feature → dev → release → main
 [5] 롤백
 ```
 
+```mermaid
+flowchart LR
+  subgraph GH["GitHub Actions"]
+    GH1["CI 빌드 및 테스트 완료"]:::action
+  end
+
+  subgraph EC2["EC2: ~/scripts"]
+    GH1 --> E1{"배포 대상 선택"}:::decision
+    E1 -->|frontend| F1["deploy-frontend.sh<br/>(Rolling)"]:::frontend
+    E1 -->|backend| B1["deploy-backend.sh<br/>(Rolling)"]:::backend
+    E1 -->|ai| A1["deploy-ai.sh<br/>(PM2 Reload)"]:::ai
+  end
+
+  subgraph VerifyRollback["배포 검증 & 롤백"]
+    F1 & B1 & A1 --> V1["10초 대기 후 헬스체크"]:::process
+    V1 --> V2{"HTTP 200?"}:::decision
+    V2 -->|Yes| S1["✅ 배포 성공"]:::success
+    V2 -->|No| R1["🔄 자동 롤백 실행"]:::rollback
+    R1 --> R2["❗️ 롤백 완료 알림"]:::alert
+  end
+
+  %% 노드 스타일 정의
+  classDef action   fill:#E3F2FD,stroke:#90CAF9,stroke-width:2px,rx:5,ry:5;
+  classDef decision fill:#FFF3E0,stroke:#FFB74D,stroke-width:2px,shape:diamond;
+  classDef process  fill:#E8F5E9,stroke:#A5D6A7,stroke-width:2px,rx:5,ry:5;
+  classDef frontend fill:#F3E5F5,stroke:#CE93D8,stroke-width:2px,rx:5,ry:5;
+  classDef backend  fill:#E1F5FE,stroke:#81D4FA,stroke-width:2px,rx:5,ry:5;
+  classDef ai       fill:#FFFDE7,stroke:#FFF176,stroke-width:2px,rx:5,ry:5;
+  classDef success  fill:#C8E6C9,stroke:#38E3C,stroke-width:2px,rx:5,ry:5;
+  classDef rollback fill:#FFEBEE,stroke:#E53935,stroke-width:2px,rx:5,ry:5;
+  classDef alert    fill:#FFF8E1,stroke:#FDD835,stroke-width:2px,rx:5,ry:5;
+
+  %% 결정 노드 모양 설정
+  style E1 shape:diamond
+  style V2 shape:diamond
+
+```
+
+
 `.github/workflows/cd.yml`
 ```yml
 name: Deploy to EC2
