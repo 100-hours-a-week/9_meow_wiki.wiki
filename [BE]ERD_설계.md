@@ -58,7 +58,7 @@
 | content          | `varchar(200)`                            | `NOT NULL`                                                       |        | 게시글 내용 원본(본문)                   |
 | emotion          | `varchar(10)` | `NOT NULL`                                                       |        | 감정 기반 게시글 유형                   |
 | post_type        | `varchar(10)`                             | `NOT NULL`                                                       |        | 작성자의 동물 타입을 받아서 그대로 저장 |
-| fixed_content    | `varchar(400)`                                    | `NOT NULL`                                                       |        | AI로 말투에 따라 변환된 게시글 내용(수정본)  |
+| transformed_content    | `varchar(400)`                                    | `NOT NULL`                                                       |        | AI로 말투에 따라 변환된 게시글 내용(수정본)  |
 | is_deleted       | `boolean`                                  | `DEFAULT FALSE`                                                  |        | 게시글 삭제 여부 (소프트 딜리트용)       |               |
 | like_count       | `int`                                     | `DEFAULT 0`                                                      |        | 게시글 좋아요 수                         |
 | comment_count    | `int`                                     | `DEFAULT 0`                                                      |        | 게시글 댓글 수                           |
@@ -76,6 +76,7 @@
 - `post_type`: 사용자의 동물 타입을 그대로 받아 저장하여 동물별 게시글 조회를 가능하게 합니다.
 - `title`: UI/UX 측면에서 제목을 20자로 제한하여 게시글 목록에 적합하게 표시합니다.
 - `content`: 게시글 본문 내용은 200자로 제한하여 데이터 전송 및 효율적인 저장을 고려했습니다.
+- `transformed_content`: AI서버에서 말투 변환되어 반환된 실제 표시되는 게시물 내용을 저장합니다. 이떄 말투 변환시 내용이 길어질 것을 고려하여 400자로 설정하였습니다.
 - `is_deleted`: **소프트 딜리트**를 위한 `is_deleted` boolean 컬럼을 추가하여 게시글 삭제 시 실제로 데이터를 삭제하지 않고, 삭제된 상태로 표시됩니다. 삭제된 게시글은 `is_deleted = TRUE`로 설정되며, 조회 시 필터링하여 제외할 수 있습니다.
 
 ### **인덱스**
