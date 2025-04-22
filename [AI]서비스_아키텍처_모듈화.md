@@ -115,6 +115,7 @@ ai_server/
 │   ├── local_llm.py            # KoLLaMA2 7B
 │   ├── text_embedding_model.py          # 문서 임베딩 모델
 │   └── image_embedding_model.py          # 이미지 임베딩 모델
+
 ├── infra/
 │   ├── vector_db.py            # Chroma 벡터 DB 핸들러
 │   └── prompt_store.py         # 프롬프트 템플릿 로딩기
