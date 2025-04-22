@@ -52,3 +52,6 @@
 * [☁️ 1단계 BigBang 배포]([CL]BigBang방식_수작업_배포_설계)
 * [☁️ 2단계 CI파이프라인 구축]([CL]CI기술_도입)
 * [☁️ 3단계 CD파이프라인 구축]([CL]CD_파이프라인_구축)
+* [☁️ 4단계 Docker 컨테이너화]([CL]Docker_컨테이너화_배포)
+* [☁️ 5단계 Kubeadm 오케스트레이션]([CL]Kubeadm 오케스트레이션)
+* [☁️ 6단계 Kubernetes(AWS ECS or EKS)]([CL]Kubernetes(AWS ECS or EKS)기반_배포_자동화)
