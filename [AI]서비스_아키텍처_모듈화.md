@@ -3,6 +3,8 @@
 
 ## 🔧 API 설계 개요
 
+<img width="630" alt="image" src="https://github.com/user-attachments/assets/a1c86142-ed76-4562-a6b5-50fccabc916e" />
+
 각 기능은 모델 특성에 따라 분리된 API로 구성되어 있으며, 모두 `POST` 방식의 JSON 포맷으로 통신합니다.
 
 | API Endpoint          | 목적                        | 사용 모델     |
@@ -33,7 +35,6 @@ FastAPI 라우터에서 입력을 수신하고, 각 모델에 맞는 처리 로�
 | **분리 이유**   | - 문맥 재구성과 감정 표현 필요<br>- 품질 중심 고성능 LLM 사용<br>- 응답 품질 우선, 비동기 처리 고려 |
 
 #### 아키텍처
-<img width="630" alt="image" src="https://github.com/user-attachments/assets/a1c86142-ed76-4562-a6b5-50fccabc916e" />
 
 ---
 
