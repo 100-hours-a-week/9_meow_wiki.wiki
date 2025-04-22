@@ -96,7 +96,7 @@
 | id         | `int`        | `PRIMARY KEY`, `AUTO_INCREMENT`     | PK     | 이미지 고유 식별자         |
 | post_id    | `int`        | `NOT NULL`, `FOREIGN KEY → posts.id`| FK     | 게시글 ID                  |
 | image_url  | `varchar(255)`       | `NOT NULL`                          |        | 이미지 URL                 |
-| image_order | `int`        | `DEFAULT 0`                         |        | 이미지 순서 (0 ~ 2)        |
+| image_number | `int`        | `DEFAULT 0`                         |        | 이미지 순서 (0 ~ 2)        |
 ### 설명
 
 `post_images` 테이블은 하나의 게시글(`posts`)에 최대 3장의 이미지를 첨부할 수 있도록 설계된 테이블입니다.  
@@ -105,7 +105,6 @@
 
 - `posts` 테이블과 분리하여 다수 이미지 관리가 쉬워집니다.
 - **확장성**: 추후 대표 이미지, 썸네일, 이미지 설명 등을 추가하기 쉬운 구조
-- **정렬 지원**: `sort_order` 컬럼을 통해 이미지 출력 순서를 제어 가능합니다.
 
 </details>
 
