@@ -33,15 +33,15 @@
 
 ## 팀원 소개
 
-| 이름 | 영어 이름 | 역할 | 주요 업무 |
+| 이름 | 영어 이름 | 역할 | GitHub 아이디 |
 |------|-----------|------|------------|
-| 서재석 | Haebo | 인공지능 | 팀장|
-| 김송희 | Sophie | 인공지능 | - |
-| 박정민 | Timmy | 인공지능 | - |
-| 이지예 | Jessie | 풀스택(프론트엔드) | - |
-| 곽동윤 | Steve | 풀스택(백엔드) | - |
-| 김형진 | Terea | 클라우드 | - |
-| 신다혜 | Hannah | 클라우드 | - |
+| 서재석 | 👑 Haebo | 인공지능 | [haebo9](https://github.com/haebo9) |
+| 김송희 | Sophie | 인공지능 | [sophiness](https://github.com/sophiness) |
+| 박정민 | Timmy | 인공지능 | [jungmin827](https://github.com/jungmin827) |
+| 이지예 | Jessie | 풀스택(프론트엔드) | [jiyeeeah](https://github.com/jiyeeeah) |
+| 곽동윤 | Steve | 풀스택(백엔드) | [dyk000825](https://github.com/dyk000825) |
+| 김형진 | Terea | 클라우드 | [kimhyungjin1125](https://github.com/kimhyungjin1125) |
+| 신다혜 | Hannah | 클라우드 | [hyehae](https://github.com/hyehae) |
 
 <br>
 
