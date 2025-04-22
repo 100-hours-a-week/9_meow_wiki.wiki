@@ -8,12 +8,84 @@ Integration Tests 단계(즉, CI 파이프라인)에서는
 
 E2E Tests 단계에서는
 
-스테이징 혹은 로컬 테스트 인프라 환경에서
+DEV 환경에서 진행
 
 실제 구성(Cloud SQL, S3, GPU VM)에 가까운 상태로 전체 사용자 플로우를 검증
 
 각 컴포넌트·모듈의 핵심 로직만 빠르게 검증하는 테스트들입니다.
+1. 통합 테스트 (CI/Dev 환경)
+CI 파이프라인에서 Dev 클러스터(작은 Replica, Single‑AZ)에 코드를 배포하고
 
+pytest + httpx 기반 Integration Tests 를 실행
+
+DB→API→모델 호출 흐름, S3 업로드, 알림 레코드 생성 등을 실제 Dev 리소스에 대해 검증
+
+장점: Prod와 같은 아키텍처 패턴·설정(Cloud SQL, S3, GPU VM)을 그대로 사용하므로 “Prod 이슈”와 거의 1:1 매핑
+
+운영: PR 머지 시마다 자동 실행
+
+```yaml
+# .github/workflows/ci.yml (발췌)
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Deploy to Dev
+        run: ./scripts/deploy-dev.sh   # Dev 환경에 Docker 재배포
+      - name: Wait for services
+        run: sleep 20
+      - name: Run Integration Tests
+        run: pytest tests/integration/
+```
+2. E2E 테스트 (Dev 환경)
+Dev 환경에 배포된 풀 스택(Frontend, Backend‑Core, Model Inference, Cloud SQL, S3)을 대상으로
+
+Cypress 같은 브라우저 기반 E2E 스크립트를 실행
+
+“로그인 → 사진 첨부 게시 → 댓글/좋아요 → 알림 확인” 전체 플로우
+
+장점: Prod와 거의 동일한 네트워크·보안·인증 설정을 타므로, 배포 전 최종 사용자 경험을 검증
+
+운영: Dev용 E2E Job 을 CI에 추가하거나, PR 머지 후 별도 워크플로우로 실행
+
+```yaml
+jobs:
+  e2e:
+    needs: integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Run Cypress E2E on Dev
+        uses: cypress-io/github-action@v4
+        with:
+          working-directory: cypress
+          start: npm run start:dev       # Dev 환경 URL로 접속
+          wait-on: http://dev.example.com
+          script: npx cypress run
+```
+3. Prod 배포 후 스모크 테스트
+비용 절감을 위해 Prod에 풀 E2E는 돌리지 않고, 경량 테스트만 실행합니다.
+
+HTTP 헬스 체크(GET /health)
+
+간단한 로그인 흐름(/login → OAuth 스텁 → 리다이렉트)
+
+주요 페이지 로드 확인(/posts, /profile)
+**실패 시 자동 롤백 등 설정**
+
+```yaml
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Quick Smoke Tests
+        run: |
+          curl -f https://prod.example.com/health
+          curl -f https://prod.example.com/posts
+          # 로그인 스텁 엔드포인트 확인
+```
 ### Frontend
 
 - **`PostForm` 컴포넌트**  
