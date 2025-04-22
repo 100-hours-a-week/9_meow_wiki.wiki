@@ -381,7 +381,6 @@ chatmessages는 채팅 메시지를 저장하는 MongoDB 컬렉션입니다.
 |------------------------|--------------------|----------------------------------------------------|--------|------------------------------------------------------------|
 | `id`                   | `int`              | `PRIMARY KEY`, `AUTO_INCREMENT`                    | PK     | 토큰 고유 식별자                                             |
 | `user_id`              | `int`              | `NOT NULL`, `FOREIGN KEY` → `users.id`             | FK     | 해당 토큰을 사용하는 사용자 ID                            |
-| `token_type`           | `varchar(20)`       | `NOT NULL`                                          |        | 토큰 유형 (예: "bearer")                                    |
 | `access_token`         | `varchar(255)`      | `NOT NULL`                                          |        | 액세스 토큰 (API 호출 시 사용)                              |
 | `refresh_token`        | `varchar(255)`      | `NOT NULL`                                          |        | 리프레시 토큰 (액세스 토큰 갱신 시 사용)                    |
 | `created_at`           | `timestamp`         | `DEFAULT CURRENT_TIMESTAMP`                         |        | 토큰 발급 시간                                              |
@@ -394,7 +393,6 @@ chatmessages는 채팅 메시지를 저장하는 MongoDB 컬렉션입니다.
 
 ### **기능적 역할**
 - `user_id`: 이 컬럼은 토큰을 소유한 사용자의 ID를 참조합니다.
-- `token_type`: 카카오에서 발급받은 토큰 유형을 저장합니다. 예를 들어, `bearer` 형식으로 저장됩니다.
 - `access_token`: API 호출 시 사용되는 액세스 토큰을 저장합니다.
 - `refresh_token`: 액세스 토큰이 만료되었을 때 새로운 토큰을 발급받기 위한 리프레시 토큰을 저장합니다.
 - `created_at` 및 `updated_at`: 토큰이 생성된 시간과 갱신된 시간을 기록하여 토큰의 생애 주기를 관리합니다.
