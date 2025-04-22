@@ -49,6 +49,7 @@ CI(지속적 통합)를 도입하면 자동화된 빌드·테스트·코드 검�
 1. **Trigger 이벤트**
     - `main`·`develop` 브랜치에 Push
     - Pull Request 생성·병합
+    - skip ci 시에는 실행 안함
 2. **코드 체크아웃 & 환경 설정**
     
     ```yaml
