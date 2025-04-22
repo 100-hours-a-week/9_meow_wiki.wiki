@@ -116,8 +116,8 @@
 | 컬럼명     | 데이터 타입   | 제약 조건                                        | PK/FK | 설명                             |
 |------------|----------------|--------------------------------------------------|--------|----------------------------------|
 | id         | `int`          | `PRIMARY KEY`, `AUTO_INCREMENT`                 | PK     | 좋아요 고유 식별자               |
-| user_id    | `int`          | `NOT NULL`, `FOREIGN KEY → users(id)`           | FK     | 좋아요를 누른 사용자 ID          |
 | post_id    | `int`          | `NOT NULL`, `FOREIGN KEY → posts(id)`           | FK     | 좋아요를 받은 게시글 ID          |
+| user_id    | `int`          | `NOT NULL`, `FOREIGN KEY → users(id)`           | FK     | 좋아요를 누른 사용자 ID          |
 | is_liked   | `boolean`      | `DEFAULT TRUE`, `NOT NULL`                      |        | 좋아요 상태 (`TRUE`면 눌림 상태) |
 | created_at | `timestamp`    | `DEFAULT CURRENT_TIMESTAMP`                     |        | 좋아요가 눌린 시간               |
 
@@ -146,8 +146,8 @@
 | 컬럼명           | 데이터 타입     | 제약 조건                                                            | PK/FK | 설명                               |
 |------------------|-----------------|----------------------------------------------------------------------|--------|------------------------------------|
 | id               | `int`           | `PRIMARY KEY`, `AUTO_INCREMENT`                                       | PK     | 댓글의 고유 식별자                 |
-| user_id          | `int`           | `NOT NULL`, `FOREIGN KEY` → `users(id)`                              | FK     | 댓글 작성자 ID                     |
 | post_id          | `int`           | `NOT NULL`, `FOREIGN KEY` → `posts(id)`                              | FK     | 댓글이 달린 게시글 ID              |
+| user_id          | `int`           | `NOT NULL`, `FOREIGN KEY` → `users(id)`                              | FK     | 댓글 작성자 ID                     |
 | content          | `varchar(100)`    | `NOT NULL`                                                           |        | 댓글 본문 (최대 30자)              |
 | is_deleted       | `boolean`        | `DEFAULT FALSE`                                                      |        | 댓글 삭제 여부 (소프트 딜리트용)    |
 | created_at       | `timestamp`     | `DEFAULT CURRENT_TIMESTAMP`                                           |        | 댓글 작성 시간                     |
