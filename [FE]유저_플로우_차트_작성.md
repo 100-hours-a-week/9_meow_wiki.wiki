@@ -14,8 +14,8 @@
 ### 게시글 목록
 
 - 메인 페이지입니다.
-- 각 게시글을 클릭하여 [[게시글 상세 페이지](https://www.notion.so/1dc2494b69ef80e58bbfd89653e4af18?pvs=21)](https://www.notion.so/1dc2494b69ef80e58bbfd89653e4af18?pvs=21)로 이동할 수 있습니다.
-- 각 게시글의 작성자를 클릭하여 [[타 회원 프로필](https://www.notion.so/1dc2494b69ef80e58bbfd89653e4af18?pvs=21)](https://www.notion.so/1dc2494b69ef80e58bbfd89653e4af18?pvs=21)로 이동할 수 있습니다.
+- 각 게시글을 클릭하여 [게시글 상세 페이지](https://www.notion.so/1dc2494b69ef80e58bbfd89653e4af18?pvs=21)로 이동할 수 있습니다.
+- 각 게시글의 작성자를 클릭하여 [타 회원 프로필](https://www.notion.so/1dc2494b69ef80e58bbfd89653e4af18?pvs=21)로 이동할 수 있습니다.
 
 ### 게시글 상세
 
@@ -30,7 +30,7 @@
 
 ### 타 회원 프로필
 
-- 회원이 쓴 게시글을 통해 [[게시글 상세 페이지](https://www.notion.so/1dc2494b69ef80e58bbfd89653e4af18?pvs=21)](https://www.notion.so/1dc2494b69ef80e58bbfd89653e4af18?pvs=21)로 이동할 수 있습니다.
+- 회원이 쓴 게시글을 통해 [게시글 상세 페이지](https://www.notion.so/1dc2494b69ef80e58bbfd89653e4af18?pvs=21)로 이동할 수 있습니다.
 - 팔로우/팔로잉 목록을 볼 수 있습니다
     - 여기서 회원 프로필 클릭시 다른 회원의 프로필 페이지로 이동할 수 있습니다.
 
