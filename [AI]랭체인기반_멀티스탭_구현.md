@@ -17,7 +17,7 @@ LangChain은 위와 같은 복잡도를 체계적으로 처리하기 위한 체�
 
 ### 2.1 포스팅 변환 (Post)
 
-**설명**: 감정(emotion) 및 동물 타입(post_type)에 따라 문체 및 말투 변환
+**설명**: 감정(emotion) 및 동물 타입(post_type)에 따라 문맥 생성 및 말투 변환
 
 **처리 흐름**:
 
@@ -29,6 +29,7 @@ LangChain은 위와 같은 복잡도를 체계적으로 처리하기 위한 체�
 **LangChain 구성요소**:
 - `EmbeddingRetriever`
 - `PromptTemplate` (감정/동물 분기)
+- `StuffDocumentsChain(기본 RAG 구조)`
 - `LLMChain`
 
 ---
@@ -67,15 +68,14 @@ LangChain은 위와 같은 복잡도를 체계적으로 처리하기 위한 체�
 
 > 비동기 WebSocket 또는 Redis 기반 처리와 호환성 좋음
 
----
+
 
 ## 3. FastAPI 라우팅 구조
 
-POST /generate/post → PostTransformerChain POST /generate/comment → CommentToneChain POST /generate/chat → ChatStyleChain
-
----
-
 ```
+POST /generate/post → PostTransformerChain POST /generate/comment → CommentToneChain POST /generate/chat → ChatStyleChain
+```
+
 
 각 체인은 `FastAPI` 라우터에서 요청 분기 처리하며, 내부적으로 LangChain 체인을 호출합니다.
 
