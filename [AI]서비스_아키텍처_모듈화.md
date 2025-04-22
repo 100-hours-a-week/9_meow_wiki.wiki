@@ -30,6 +30,11 @@
 | **분리 이유**   | - 문맥 재구성과 감정 표현 필요<br>- 품질 중심 고성능 LLM 사용<br>- 응답 품질 우선, 비동기 처리 고려 |
 
 #### 아키텍처
+**MVP**
+
+<img width="736" alt="image" src="https://github.com/user-attachments/assets/3ee53d43-d0de-460a-b735-a83fcd8d4291" />
+
+**ver.2~최종**
 
 <img width="630" alt="image" src="https://github.com/user-attachments/assets/a1c86142-ed76-4562-a6b5-50fccabc916e" />
 
