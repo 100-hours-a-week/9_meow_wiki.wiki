@@ -104,13 +104,12 @@ ai_server/
 
 ├── models/
 │   ├── base_llm.py             # 공통 LLM 인터페이스
-│   ├── openai_llm.py           # OpenAI GPT 계열
-│   ├── local_llm.py            # KoLLaMA2, LLaMA3 등
-│   ├── light_llm.py            # 경량화 모델 (댓글/채팅용)
-│   └── embed_model.py          # 문서 임베딩 모델
-
+│   ├── openai_llm.py           # Google Gemini 계열
+│   ├── local_llm.py            # KoLLaMA2 7B
+│   ├── embed_model.py          # 문서 임베딩 모델
+│   └── embed_image.py          # 이미지 임베딩 모델
 ├── infra/
-│   ├── vector_db.py            # FAISS 벡터 DB 핸들러
+│   ├── vector_db.py            # Chroma 벡터 DB 핸들러
 │   └── prompt_store.py         # 프롬프트 템플릿 로딩기
 
 ├── prompts/
