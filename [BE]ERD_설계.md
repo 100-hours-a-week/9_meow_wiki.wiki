@@ -300,8 +300,9 @@
 | `id`          | `INT`       | `PRIMARY KEY, AUTO_INCREMENT`                                          | PK     | 배너 고유 식별자                |
 | `start_time`  | `TIMESTAMP`    | `NOT NULL`                                                            |        | 배너 표시 시작 시간            |
 | `end_time`    | `TIMESTAMP`    | `NOT NULL`                                                            |        | 배너 표시 종료 시간            |
+|  `is_votetime`   | `BOOLEAN`           | NOT NULL                                                              |        | 투표시간 여부 확인        |
+|  `week`   | `INT`           | NOT NULL                                                              |        | 배너 주차        |
 | `content`     | `varchar(20)`         | `NOT NULL`                                                            |        | 배너 콘텐츠 (배너에 표시할 내용) |
-| week     | `INT`           | NOT NULL                                                              |        | 배너 주차        |
 | `image_url`     | `varchar(255)`         | `NOT NULL`                                                            |        | 배너 이미지 (배너에 표시할 내용) |
 
 
