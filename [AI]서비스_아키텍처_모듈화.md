@@ -104,16 +104,17 @@ ai_server/
 │   ├── chat_service.py         # 실시간 채팅 말투 변환
 
 ├── domain/
-│   ├── prompt_builder.py       # 감정/캐릭터 프롬프트 구성기
-│   ├── tone_converter.py       # 말투 변환 로직
-│   └── text_formatter.py       # 고양이 말투 스타일 포맷터
+│   ├── prompt_registry.py             # 동물+감정 조합에 따른 프롬프트 예시 사전
+│   ├── prompt_builder.py              # 위 레지스트리 기반으로 system/user prompt 구성
+│   ├── tone_converter.py              # 감정 상태에 따른 텍스트 톤 조정
+│   └── animal_speech_styler.py        # 동물 고유 말투로 변환하는 로직
 
 ├── models/
 │   ├── base_llm.py             # 공통 LLM 인터페이스
-│   ├── openai_llm.py           # Google Gemini 계열
+│   ├── gemini_llm.py           # Google Gemini 계열
 │   ├── local_llm.py            # KoLLaMA2 7B
-│   ├── embed_model.py          # 문서 임베딩 모델
-│   └── embed_image.py          # 이미지 임베딩 모델
+│   ├── text_embedding_model.py          # 문서 임베딩 모델
+│   └── image_embedding_model.py          # 이미지 임베딩 모델
 ├── infra/
 │   ├── vector_db.py            # Chroma 벡터 DB 핸들러
 │   └── prompt_store.py         # 프롬프트 템플릿 로딩기
