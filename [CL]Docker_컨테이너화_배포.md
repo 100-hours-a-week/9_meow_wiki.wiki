@@ -81,8 +81,6 @@ flowchart TB
 ```
 Dockerfile 예시 (Backend)
 ```text
-dockerfile
-복사편집
 FROM python:3.9-slim
 WORKDIR /app
 COPY requirements.txt .
