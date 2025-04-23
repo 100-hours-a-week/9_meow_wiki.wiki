@@ -1,5 +1,3 @@
-# [단계 5] RAG (Retrieval Augmented Generation) 적용 설계 – 감정 기반 Chroma DB 활용
-
 ##  적용 배경 (Why RAG?)
 Retrieval Augmented Generation은 대형 언어 모델의 한계를 보완하여 외부 지식 예시를 검색 후 결합해 보다 자연스럽고 다양성 있는 결과를 생성하는 기법입니다.  
 우리 서비스의 핵심 기능인 **"포스팅 문맥 생성"**은 사용자의 감정과 원문을 받아 고양이 말투로 자연스럽게 변환하는 것을 목표로 합니다.
