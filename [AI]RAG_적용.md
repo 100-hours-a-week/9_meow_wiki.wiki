@@ -102,7 +102,7 @@ top_k_matches = chroma_collection.query(
 | 구성 방식 | 설명 | 장점 | 단점 |
 |-----------|------|------|------|
 | **[1] Simple RAG (StuffDocumentsChain)** ☑️ | 벡터 DB에서 Top-k 예시를 바로 프롬프트에 삽입 | - 구조 단순<br>- 빠른 구현 | - 컨텍스트 길이 초과 위험<br>- 덜 중요한 문서 포함 가능성 |
-| **[2] RAG + Filtering (Score/Tag 기반 재정렬)** ✅ | Top-k 유사도 결과를 감정/주제 태그 기준으로 재선택 | - 더 정밀한 문맥 제공<br>- 의미 없는 반복 방지 | - vector DB에 메타데이터 구조 필요 |
+| **[2] RAG + Filtering (Score/Tag 기반 재정렬)** ✅ | 감정 기준으로 sorting 후 Top-k 유사도 재선택 | - 더 정밀한 문맥 제공<br>- 의미 없는 반복 방지 | - vector DB에 메타데이터 구조 필요 |
 | **[3] Condense + RAG (문맥 요약 후 사용)** | 검색된 예시들을 요약/압축하여 프롬프트에 삽입 | - token 절약<br>- 정보 밀도 증가 | - 처리 비용 증가<br>- 요약에 따른 왜곡 가능성 |
 
 
