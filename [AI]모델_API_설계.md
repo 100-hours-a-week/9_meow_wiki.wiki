@@ -1,4 +1,4 @@
-작성자 : Timmy 
+담당자 : Timmy 
 # 1. **API 엔드포인트 목록과 기능 설명**
 
 | Endpoint            | Method | 설명                                                                 |
