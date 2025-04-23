@@ -1,4 +1,6 @@
-담당자 : sophie
+작성 : 25.04.22 sophie 
+수정 : 25.04.23 2:14 haebo
+
 # 🐾 서비스 아키텍처 모듈화
 
 ## 모듈화의 기대 효과 및 장점
@@ -84,52 +86,50 @@
 | **주요 기능**     | - 사용자 얼굴 이미지 입력 및 전처리<br>- 얼굴 특징 벡터 추출<br>- 사전 등록된 고양이 이미지들과 유사도 계산<br>- 유사도 상위 3개의 고양이 이미지 선택 및 반환 |
 | **모듈 분리 이유** | - NLP 기반 LLM과 달리 컴퓨터 비전 기반 처리이므로 기술 스택이 다름<br>- 향후 다양한 동물 종, 기능(아바타 생성 등)으로 확장이 쉬움<br>- 이미지 분석 특성상 비동기 처리 및 자원 분산 필요<br>- 별도 모듈로 운영하여 성능 최적화 가능 |
 #### 아키텍처
-<img width="1366" alt="image" src="https://github.com/user-attachments/assets/9ab088a4-6c1a-4d10-aaac-ac0cb80e427e" />
+<img width="729" alt="image" src="https://github.com/user-attachments/assets/9ab088a4-6c1a-4d10-aaac-ac0cb80e427e" />
 
 ---
-## 서비스 측면에서의 모듈 구조화 예시
+## 서비스 측면에서의 모듈 구조화(자체 모델 서빙) 
 ```
 ai_server/
-├── main.py                     # FastAPI 앱 엔트리포인트
+├── main.py                           # FastAPI 앱 엔트리포인트
 
 ├── routers/
-│   ├── post_router.py          # /generate/post
-│   ├── comment_router.py       # /generate/comment
-│   ├── chat_router.py          # /generate/chat
-│   └── system_router.py        # /health, /models
+│   ├── post_router.py                # /generate/post
+│   ├── comment_router.py             # /generate/comment
+│   ├── chat_router.py                # /generate/chat
+│   └── system_router.py              # /health, /models
 
 ├── services/
-│   ├── post_service.py         # 포스팅 문맥+감정 변환
-│   ├── comment_service.py      # 댓글 말투 변환
-│   ├── chat_service.py         # 실시간 채팅 말투 변환
+│   ├── post_service.py               # 포스팅 문맥+감정 변환
+│   ├── comment_service.py            # 댓글 말투 변환
+│   ├── chat_service.py               # 실시간 채팅 말투 변환
 
 ├── domain/
-│   ├── prompt_registry.py             # 동물+감정 조합에 따른 프롬프트 예시 사전
-│   ├── prompt_builder.py              # 위 레지스트리 기반으로 system/user prompt 구성
-│   ├── tone_converter.py              # 감정 상태에 따른 텍스트 톤 조정
-│   └── animal_speech_styler.py        # 동물 고유 말투로 변환하는 로직
+│   ├── prompt_registry.py            # 동물+감정 조합에 따른 프롬프트 예시 사전
+│   ├── prompt_builder.py             # 위 레지스트리 기반으로 system/user prompt 구성
+│   ├── tone_converter.py             # 감정 상태에 따른 텍스트 톤 조정
+│   └── animal_speech_styler.py       # 동물 고유 말투로 변환하는 로직
 
 ├── models/
-│   ├── base_llm.py             # 공통 LLM 인터페이스
-│   ├── gemini_llm.py           # Google Gemini 계열
-│   ├── local_llm.py            # KoLLaMA2 7B
-│   ├── text_embedding_model.py          # 문서 임베딩 모델
-│   └── image_embedding_model.py          # 이미지 임베딩 모델
+│   ├── model_load.py                 # 허깅페이스에서 모델을 불러오기 위한 파일
+│   ├── text_embedding_model.py       # 문서 임베딩 모델
+│   └── image_embedding_model.py      # 이미지 임베딩 모델
 
 ├── infra/
-│   ├── vector_db.py            # Chroma 벡터 DB 핸들러
-│   └── prompt_store.py         # 프롬프트 템플릿 로딩기
+│   ├── vector_db.py                  # Chroma 벡터 DB 핸들러
+│   └── prompt_store.py               # 프롬프트 템플릿 로딩기
 
 ├── prompts/
-│   ├── post_template.json
-│   ├── comment_template.json
-│   └── chat_template.json
+│   ├── post_template.json            # 게시글 말투변환 ; 강아지+감정, 고양이+감정
+│   ├── comment_template.json         # 댓글 말투변환 ; 강아지, 고양이 
+│   └── chat_template.json            # 채팅 말투변환 ; 강아지, 고양이, 금붕어, 햄스터, 까마귀 
 
-├── schemas/
-│   ├── request.py
-│   └── response.py
+├── schemas/                    
+│   ├── request.py                    # 백엔드로부터 AI 서버로 전달되는 데이터 구조 정의
+│   └── response.py                   # AI 서버로부터 백엔드로  전달되는 데이터 구조 정의
 
 └── config/
-    └── settings.py
-
+    └── settings.py                   # 환경 설정을 위한 코드
+    └── requirements.txt              # 필요한 라이브러리가 저장된 텍스트 파일
 ```
