@@ -53,25 +53,27 @@ AI 서버는 고성능 LLM과 벡터 DB 기반 RAG를 통해 스타일이 적용
    "emotion": "기쁨"
 }
 ```
-
-### 1. text
+```
+1. text
 `type`: string
 
 인간의 시점으로 작성한 사용자의 포스팅 본문 내용
 
-### 2.post_type
+2.post_type
 `type`: string
 
 회원가입 당시 설정한 동물
 
 [고양이/강아지]
 
-### 3.emotion
+3.emotion
 `type`: string
 
 게시글 작성 시 선택하는 감정의 종류
 
 [냥(일반),행복, 호기심, 슬픔, 까칠, 화남]
+```
+
 
 fast api 설계 예시
 ```python
@@ -113,12 +115,12 @@ async def generate_post(req: PostRequest) -> PostResponse:
 }
 ```
 
-## 3. **서비스 전체 구조에서 API의 역할과 연동 관계**
+## 3. 서비스 전체 구조에서 API의 역할과 연동 관계
 
 ### 시스템 내 AI 서버의 위치와 역할
 
-AI 서버는 전체 시스템에서 **모델 추론만 전담하는 독립적인 마이크로서비스(Microservice)**로 설계되어 있으며,  
-요청 흐름은 **메인 백엔드 서버가 주도**합니다.
+AI 서버는 전체 시스템에서 모델 추론만 전담하는 독립적인 마이크로서비스(Microservice)로 설계되어 있으며,  
+요청 흐름은 메인 백엔드 서버가 주도합니다.
 
 - 클라이언트(앱/웹)는 AI 서버에 직접 접근하지 않습니다.
 - 메인 백엔드 서버가 사용자 입력을 수집 및 전처리하여 AI 서버에 전달하고,  
@@ -169,8 +171,8 @@ AI 서버는 전체 시스템에서 **모델 추론만 전담하는 독립적인
 
 ### 추가 메모
 
-- 현재 구조는 **서버 주도형(Server-driven architecture)**이며,  
-  AI 서버는 **명령 기반(Microservice Command Pattern)**으로 동작합니다.
+- 현재 구조는 서버 주도형(Server-driven architecture)이며, 
+- AI 서버는 명령 기반(Microservice Command Pattern)으로 동작합니다.
 - 클라이언트는 추론 방식, 프롬프트 구성, 모델 선택 등에 관여하지 않고,  
   모든 로직은 메인 백엔드와 AI 서버에서 처리됩니다.
 - 향후 유연한 API 구조가 필요하다면, 파라미터 기반 옵션 제어 방식으로 확장 가능합니다.
