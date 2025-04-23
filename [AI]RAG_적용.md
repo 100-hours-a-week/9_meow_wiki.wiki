@@ -54,7 +54,7 @@ Retrieval Augmented Generation은 대형 언어 모델의 한계를 보완하여
 results = chroma_collection.query(
     where={"emotion": "슬픔"}  # 예: 감정값 입력
 )
-
+```
 ### 포스팅 내용 임베딩 후 유사 검색
 
 ```python
@@ -63,7 +63,7 @@ top_k_matches = chroma_collection.query(
     query_embeddings=[query_embedding],
     n_results=3  # Top-k
 )
-````
+```
 ##  LLM 프롬프트 구성 예시
 
 ```text
