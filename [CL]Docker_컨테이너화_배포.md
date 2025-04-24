@@ -38,6 +38,7 @@ Nginx 레이어 제거, NAT 인스턴스 사용 등 불필요한 컴포넌트 �
 2. **레지스트리**
     - AWS ECR: `123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/community/<service>:<tag>`
 3. **배포 방식**
+    - 기존 **Rolling Update**방식 유지
     - **Prod**: EC2 Auto Scaling Group 내 각 인스턴스가 `docker pull` → `docker run`
     - **Dev**: Docker Compose 로 로컬·CI 테스트 환경 구축
 4. **네트워크 & 스케일링**
@@ -49,6 +50,181 @@ Nginx 레이어 제거, NAT 인스턴스 사용 등 불필요한 컴포넌트 �
 5. **개발 vs 운영 차이**
     - 로컬: `docker-compose.dev.yml` 사용
     - 운영: ECS/EKS 전환까지 EC2+ASG로 임시 운영
+
+## 2.1  파이프라인
+```mermaid
+flowchart LR
+    A["개발자 커밋"] --> B["CI: 빌드 & 테스트"]
+    B --> C["Integration Tests (Dev 환경)"]
+    C --> D["Dev 배포 (자동)"]
+    D --> E["수동 승인"]
+    E --> F["Prod 배포 (Rolling Update)"]
+    F --> G["스모크 테스트"]
+
+```
+1. **CI(빌드·테스트)**
+    - 커밋/PR → GitHub Actions 실행 → Docker 이미지 빌드·테스트
+2. **Integration Tests**
+    - Dev 환경(단일 EC2 + Docker Compose)에 배포 후 통합 테스트
+3. **Dev 배포**
+    - `dev` 브랜치 머지 시 자동으로 Dev 서버에 새 이미지 배포
+4. **수동 승인**
+    - 운영 안정성 확보를 위해 프로덕션 배포 전 수동 승인(PR 승인)
+5. **Prod 배포**
+    - `main` 브랜치 머지/Tag 시 ASG Rolling Update로 새 컨테이너 배포
+6. **스모크 테스트**
+    - 헬스체크·주요 페이지 로드 확인, 실패 시 롤백
+
+## 2.2 배포 전략
+
+- **배포 방식**: **Rolling Update**
+    - ASG / ECS Deployment에서 기존 컨테이너를 하나씩 교체
+    - `minimumHealthyPercent=100%`, `maximumPercent=200%` 설정으로 무중단 보장
+- **Dev vs Prod**
+    - **Dev**: 단일 EC2 인스턴스 (t3.small), Docker Compose 기반 → 비용 경량화
+    - **Prod**: Multi-AZ ASG + ALB + NAT 인스턴스 + RDS + S3 + GCP GPU
+
+---
+
+## 2.3 환경 구성
+
+### 2.3.1 Dev 환경 (비용 최적화)
+
+- **인프라**
+    - **EC2 t3.small** ×1 (Public Subnet, 퍼블릭 IP 할당)
+    - **Docker Compose**로 Frontend, Backend 실행
+    - **NAT Gateway** 생략 (퍼블릭 IP → 직접 GCP 호출 or EC2로 NAT Gateway 대체)
+    - **RDS**: db.t3.micro (Single-AZ), 최소 샘플 데이터
+    - **S3**: 로컬 테스트 시 LocalStack S3, 스테이지 시 테스트 전용 버킷
+- **네트워크**
+    - 보안 그룹:
+        - SSH(22) 제한, HTTP(80)·HTTPS(443), API 호출(8000), GCP GPU(8001) 허용
+    - VPC Endpoint: S3 (프라이빗 경로)
+- **CI/CD (GitHub Actions)**
+    - `dev` 브랜치 푸시 시 자동 배포
+    - SSH 액션으로 Dev EC2에 컨테이너 재시작
+```yaml
+# .github/workflows/dev-deploy.yml
+name: Dev Build & Deploy
+
+on:
+  push:
+    branches: [ dev ]
+
+jobs:
+  build-test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '16'
+
+      - name: Install & Build Frontend
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install & Test Backend
+        run: |
+          cd backend
+          pip install -r requirements.txt
+          pytest --maxfail=1 --disable-warnings -q
+
+      - name: Log in to ECR
+        run: |
+          aws ecr get-login-password --region ap-northeast-2 \
+            | docker login --username AWS --password-stdin 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com
+
+      - name: Build & Push Docker images
+        run: |
+          # Frontend
+          docker build -t community/frontend:dev ./frontend
+          docker tag community/frontend:dev 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/community/frontend:dev
+          docker push 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/community/frontend:dev
+
+          # Backend
+          docker build -t community/backend:dev ./backend
+          docker tag community/backend:dev 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/community/backend:dev
+          docker push 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/community/backend:dev
+
+  deploy-dev:
+    name: Deploy to Dev
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH & Deploy
+        uses: appleboy/ssh-action@v0.1.6
+        with:
+          host: ${{ secrets.DEV_HOST }}
+          username: ubuntu
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            # ECR 로그인
+            aws ecr get-login-password --region ap-northeast-2 \
+              | docker login --username AWS --password-stdin 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com
+
+            # 컨테이너 재시작
+            cd ~/deploy
+            docker-compose pull
+            docker-compose up -d --remove-orphans
+
+```
+<h3>Dev 환경 전체 구성 요약</h3>
+
+구성 요소 | Prod (간략) | Dev (업데이트)
+-- | -- | --
+VPC | Public / Private | Public / Private
+NAT | NAT Gateway | NAT EC2 인스턴스 (t3.micro)
+ALB | ALB (80/443) | ALB (80/443)
+Frontend ASG | EC2+Docker Compose / ECS/EKS 향후 전환 | EC2+Docker Compose (min=1, max=2)
+Backend ASG | EC2+Docker Compose / ECS/EKS 향후 전환 | EC2+Docker Compose (min=1, max=2)
+RDS | Multi-AZ MySQL | Single-AZ db.t3.micro (샘플 데이터)
+S3 | S3 Bucket → VPC Endpoint | S3 Bucket 또는 LocalStack (테스트용)
+GCP GPU VM | Public HTTPS endpoint | Public HTTPS endpoint (Backend가 NAT 인스턴스 통해 호출)
+
+
+<!-- notionvc: 96194784-89f3-4427-af81-69c3e5934a83 -->
+
+### 2.3.2 Prod 환경
+
+- **인프라**
+    - **VPC**: Public/Private 분리
+    - **ALB** (80/443) + **NAT 인스턴스**(t3.micro)
+    - **Private Subnet**: ASG (Frontend 1–4, Backend 2–6), RDS Multi-AZ, S3, VPC Endpoint
+    - **GCP GPU VM** (Model Inference, T4), 퍼블릭 HTTPS 엔드포인트
+- **네트워크 & 보안**
+    - ALB → Frontend/Backend 타겟 그룹
+    - Backend → NAT → Internet → GCP GPU
+    - 보안 그룹: 최소 권한 원칙
+- **배포**
+    - GitHub Actions CD: `main` 브랜치 머지 시 ECR 푸시 → ASG Rolling Update
+    - CloudWatch Alarm 실패 시 자동 롤백 스크립트 실행
+
+<h2>2.4 모니터링 방안</h2>
+
+종류 | 수집 대상 | 도구 | 알림 설정
+-- | -- | -- | --
+접속 로그 | ALB Access Logs → S3 | S3, Athena | Athena 쿼리 기반 Slack 알림
+애플리케이션 로그 | Docker 컨테이너 stdout/stderr → CloudWatch Logs | CloudWatch Logs | Metric Filter(ErrorCount > 0) → SNS → Slack
+메트릭 | CPU, Memory, RPS, Latency | CloudWatch | Alarm(CPU>70%, 5XX>1%) → SNS → PagerDuty
+스모크 체크 | /health, 주요 페이지(200 OK) | GitHub Actions | 배포 워크플로우 실패 시 알림
+트레이싱 | API Latency | X-Ray / OpenTelemetry | 오류 발생 시 Slack 알림
+
+
+<p><strong>로그 분석</strong>: CloudWatch Logs Insights, Athena for S3</p>
+<!-- notionvc: e3f955dc-29f2-429f-9cb2-51e0b4ae7e36 -->
+
 ## 3. 클라우드 구조 다이어그램
 ![image](https://github.com/user-attachments/assets/f7dd0589-49ad-46eb-9d16-c1fa28948739)
 
@@ -109,5 +285,40 @@ for svc in frontend backend; do
     $IMAGE
 done
 
+
+```
+## 6. 롤백 전략
+```yaml
+rollback:
+    if: failure()                      # smoke-test 실패 시에만
+    needs: smoke-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rollback to Previous Version
+        uses: appleboy/ssh-action@v0.1.6
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          username: ubuntu
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd ~/deploy
+            PREV=$(cat previous_version.txt)
+            echo "Rolling back to $PREV"
+            docker-compose pull
+            docker-compose up -d community-frontend=$PREV community-backend=$PREV
+```
+## 6.2 수동 롤백
+```bash
+#!/bin/bash
+# ~/deploy/rollback.sh
+
+# 이전 버전 태그 읽기
+PREV_TAG=$(cat previous_version.txt)
+
+# 컨테이너 롤백
+docker-compose pull
+docker-compose up -d community-frontend=$PREV_TAG community-backend=$PREV_TAG
+
+echo "Rolled back to $PREV_TAG"
 
 ```
