@@ -30,7 +30,7 @@ LangChain은 위와 같은 복잡도를 체계적으로 처리하기 위한 체�
 **처리 흐름**: 사용자 요청 입력 → Embedding 생성 → Chroma DB에서 문맥 검색 → Prompt 구성 → LLM 응답 생성
 
 **LangChain 구성요소**:
-- `EmbeddingRetriever`
+- `EmbeddingRetriever`. 
 - `PromptTemplate` (감정/동물 분기)
 - `StuffDocumentsChain(기본 RAG 구조)`
 - `LLMChain`
@@ -45,7 +45,7 @@ LangChain은 위와 같은 복잡도를 체계적으로 처리하기 위한 체�
 
 입력 텍스트 → PromptTemplate → LLM 응답
 
----
+
 
 **LangChain 구성요소**:
 - 단일 `PromptTemplate`
@@ -63,7 +63,6 @@ LangChain은 위와 같은 복잡도를 체계적으로 처리하기 위한 체�
 
 입력 (text + animal) → 캐릭터 기반 PromptTemplate 선택 → LLM 응답
 
----
 
 **LangChain 구성요소**:
 - `MultiPromptChain`
