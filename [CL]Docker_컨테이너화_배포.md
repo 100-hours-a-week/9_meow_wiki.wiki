@@ -49,36 +49,10 @@ Nginx 레이어 제거, NAT 인스턴스 사용 등 불필요한 컴포넌트 �
 5. **개발 vs 운영 차이**
     - 로컬: `docker-compose.dev.yml` 사용
     - 운영: ECS/EKS 전환까지 EC2+ASG로 임시 운영
-## 3. 컨테이너 구조 다이어그램
-```mermaid
-flowchart TB
-    subgraph AWS_Cloud["AWS Cloud"]
-        subgraph Public_Subnet["Public Subnet"]
-            ALB["ALB (80/443)"]
-            NAT["NAT Instance (t3.micro)"]
-        end
-        subgraph Private_Subnet["Private Subnet"]
-            FE["Frontend Container (ASG)"]
-            BE["Backend Container (ASG)"]
-            RDS["RDS MySQL\nPrimary/Secondary"]
-            S3["S3 Bucket"]
-        end
-        Internet["Users"]
-        Internet --> ALB
-        ALB --> FE
-        ALB --> BE
-        FE --> S3
-        BE --> RDS
-        BE --> NAT
-        NAT --> IGW["Internet Gateway"]
-    end
+## 3. 클라우드 구조 다이어그램
+![image](https://github.com/user-attachments/assets/f7dd0589-49ad-46eb-9d16-c1fa28948739)
 
-    subgraph GCP_Cloud["GCP Cloud"]
-        GPU["GPU VM\nModel Inference"]
-    end
 
-    IGW --> GPU
-```
 Dockerfile 예시 (Backend)
 ```text
 FROM python:3.9-slim
