@@ -32,7 +32,7 @@
 - `PromptTemplate` (감정/동물 분기): 상황에 맞는 프롬프트 템플릿 선택 후, 검색된 context와 함께 LLM 입력으로 구성
 - `StuffDocumentsChain(기본 RAG 구조)`: 검색된 예시 문서를 단순하게 프롬프트에 붙이는 방식으로 LLM 호출 준비
 - `LLMChain`:  LLM (예: gemma 또는 GPT-4) 호출하여 결과 생성
----
+
 
 ### 2.2 댓글 변환 (Comment)
 
@@ -48,7 +48,6 @@
 
 > 벡터 검색(RAG) 불필요, 속도 최적화 중심
 
----
 
 ### 2.3 실시간 채팅 변환 (Live Chat)
 
@@ -65,6 +64,7 @@
 > 비동기 WebSocket 또는 Redis 기반 처리와 호환성 좋음
 
 
+---
 
 ## 3. FastAPI 라우팅 구조
 
@@ -115,6 +115,7 @@ post_chain = StuffDocumentsChain(
 )
 
 ```
+---
 
 ## 5. 도입 판단 요약
 
@@ -123,6 +124,8 @@ post_chain = StuffDocumentsChain(
 | 포스팅 변환       | 있음 (RAG + 분기 처리) | 예시 문서 (Vector DB 기반)   | 매우 높음         | 문맥 기반 응답 생성을 위한 체계적 구조 |
 | 댓글 변환         | 낮음                   | 불필요                        | 중간              | 단일 프롬프트로 간단 응답 처리 가능    |
 | 실시간 채팅 변환  | 중간 (속도 우선)       | 불필요                        | 높음              | MultiPrompt 기반 빠른 캐릭터 응답    |
+
+---
 
 ## 6. 결론
 
