@@ -3,9 +3,9 @@
 ## 필요성 (Why)
 
 - **환경 일관성 보장**
-개발 · 스테이징 · 프로덕션 모든 환경에서 동일한 Docker 이미지를 사용해, “내 컴퓨터에선 되는데 서버에선 안 돼” 문제를 완전히 제거합니다.
+게시글, 댓글, 채팅에 서로 다른 모델이 사용되므로, 각 모델의 환경을 일관되게 유지하기 위해 컨테이너화가 필요합니다.
 - **배포 속도 대폭 개선**
-기존 수작업 배포(≈15분) → `docker pull` + `docker run` 방식(≈2분)으로 신규 호스트 프로비저닝과 롤링 업데이트 시간을 단축합니다.
+가용성이 높아야 하는 커뮤니티 서비스이므로 기존 수작업 배포에 걸리던 시간을 단축해 사용자 경험을 향상합니다.
 - **의존성 관리 용이성**
 Node.js, Python, CUDA 등 런타임을 Dockerfile에 고정해, 라이브러리 충돌·보안 패치 누락 위험을 제거합니다.
 - **GPU 추론 서비스 컨테이너화**
@@ -13,6 +13,10 @@ GCP GPU VM 위에서 `nvidia/cuda` 베이스 이미지로 자체 모델 컨테�
 - **운영·비용 효율화**
 컨테이너 헬스체크 + ASG 자동 교체 → 장애 시 자동 복구
 Nginx 레이어 제거, NAT 인스턴스 사용 등 불필요한 컴포넌트 축소로 월 수십 USD 절감
+- **로그·모니터링 일원화**  
+모든 컨테이너 로그를 CloudWatch Logs, Prometheus, EFK 등으로 중앙 집중  
+이미지 레벨에서 Healthcheck, Readiness probe 설정으로 비정상 컨테이너 자동 교체
+
 
 ---
 
@@ -225,6 +229,39 @@ GCP GPU VM | Public HTTPS endpoint | Public HTTPS endpoint (Backend가 NAT 인�
 <p><strong>로그 분석</strong>: CloudWatch Logs Insights, Athena for S3</p>
 <!-- notionvc: e3f955dc-29f2-429f-9cb2-51e0b4ae7e36 -->
 
+```mermaid
+sequenceDiagram
+  participant DevLocal as 개발자 로컬
+  participant GitHub as GitHub
+  participant DevCI as Dev CI/CD
+  participant DevHost as Dev EC2
+  participant QA as QA/개발자
+  participant PullReq as Pull Request
+  participant ProdCI as Prod CI/CD
+  participant ProdHost as Prod EC2
+  participant Smoke as 스모크 테스트
+  participant Mon as 모니터링/알림
+
+  DevLocal->>GitHub: 코드 커밋 & 푸시(dev 브랜치)
+  GitHub->>DevCI: Dev-Frontend/Backend/AI 워크플로우 실행
+  DevCI->>ECR: `community/*:dev` 이미지 빌드 & 푸시
+  DevCI->>DevHost: SSH → `docker-compose pull && up -d`
+  DevHost-->>QA: Dev 환경 반영 완료 (http://dev.example.com)
+  QA->>DevHost: 통합 테스트 & 버그 리포트
+  QA-->>DevLocal: 수정 요구, Dev 환경 재검증
+
+  DevLocal->>PullReq: dev → main PR 생성
+  PullReq-->>QA: 코드 리뷰 & 승인
+  PullReq-->>GitHub: PR 머지(main 브랜치 업데이트)
+
+  GitHub->>ProdCI: Prod-Frontend/Backend/AI 워크플로우 실행
+  ProdCI->>ECR: `community/*:prod` 이미지 빌드 & 푸시
+  ProdCI->>ProdHost: SSH (또는 ASG 롤링 업데이트) 실행
+  ProdHost-->>Smoke: Prod 환경 반영 완료 (https://prod.example.com)
+  Smoke->>ProdHost: `/health`, 주요 API 호출
+  Smoke-->>Mon: 결과 보고 (Pass/Fail)
+  Mon-->>ProdCI: 실패 시 롤백 트리거
+```
 ## 3. 클라우드 구조 다이어그램
 ![image](https://github.com/user-attachments/assets/f7dd0589-49ad-46eb-9d16-c1fa28948739)
 
