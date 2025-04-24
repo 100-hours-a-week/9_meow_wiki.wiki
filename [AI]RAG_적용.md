@@ -7,9 +7,9 @@
 - 선택한 방안이 서비스의 목표(정확도 향상, 최신 정보 반영 등)에 어떻게 부합하는지에 대한 설명.
 ```
 
-##  적용 배경 (Why RAG?)
-- Retrieval Augmented Generation은 대형 언어 모델의 한계를 보완하여 외부 지식 예시를 검색 후 결합해 보다 자연스럽고 다양성 있는 결과를 생성하는 기법입니다.  
-- 우리 서비스의 핵심 기능인 **포스팅 문맥 생성**은 사용자의 감정과 원문을 받아 고양이 말투로 자연스럽게 변환하는 것을 목표로 합니다.
+##  적용 배경
+- Retrieval Augmented Generation(RAG)은 대형 언어 모델의 한계를 보완하여 외부 지식 예시를 검색 후 결합해 보다 자연스럽고 다양성 있는 결과를 생성하는 기법입니다.  
+- 우리 서비스의 핵심 기능인 게시글의 문맥 변환은 사용자의 감정과 원문을 받아 고양이/강아지 말투로 자연스럽게 변환하는 것을 목표로 합니다.
 - 단순 프롬프트 기반 LLM 호출만으로는 다양한 스타일 표현이나 실감 나는 문맥 생성을 충분히 보장하기 어렵습니다.  
 - 유사 예시 데이터를 감정 기준으로 먼저 필터링한 후, 포스팅 내용과 유사한 예시를 벡터 DB에서 검색하여 프롬프트에 포함함으로써 변환 품질을 높일 수 있습니다.
 
@@ -21,14 +21,14 @@
   [사용자 입력 (동물, 감정, 포스팅)]
             ↓ 
   [Chroma DB 감정 키 필터링]
-            ↓ 
-[포스팅 내용 임베딩 → 유사도 검색] 
+            ↓  
+  [포스팅 내용 임베딩 → 유사도 검색] 
             ↓
-    [Top-3 예시 문장 선택] 
+  [Top-K 예시 문장 선택] 
             ↓ 
- [선택된 프롬프트 템플릿과 결합]
+  [선택된 프롬프트 템플릿과 결합]
             ↓ 
-[LLM 호출 → 고양이 말투 문맥 생성]
+  [LLM 호출 → 고양이 말투 문맥 생성]
 ```
 
 
@@ -42,34 +42,27 @@
 
 ###  DB 주입 구조
 
-| 메타데이터 키 | 내용 |
-|---------------|------|
-| `emotion`     | 예: 행복, 슬픔, 분노 등 |
-| `human_text`  | 일반 사용자 문장 예시 |
-| `cat_text`    | 해당 문장의 고양이 말투 변환 예시 |
+| Vector DB Key names | 내용 | 예시 |
+|---------------------|-----|-----|
+| ids                 | 문서 ID 리스트 | 'ids': ['cat-speech-001','cat-speech-002', ... ] | 
+| embedding           | 문서 텍스트의 벡터 변환 값 | 'embeddings' : [ [0.12, 0.45, ...] , [0.22, 0.15, ...] ... ] | 
+| metadatas           | 문서 텍스트 별 속성 값 | 'metadatas': [{'emotion': '기쁨','animal': '고양이', 'cat_text':'냐하~ 안냥! 정말 반가운걸! 🐾'} |
+| documents           | 임베딩 값과 매칭되는 원 텍스트 | 'documents': ['안녕하세요. 정말 반갑습니다.', '제 이름은 테디입니다.', ... ] |
 
-각 문장은 `emotion`을 키로 함께 저장하여 감정 기준 선필터링에 사용
+metadatas를 기반으로 emotion과 animal으로 유사도 검사에 사용할 텍스트를 필터링한 뒤 사용한다. 
+
+```python
+# ChromaDB 임베딩 기반 검색 예시 코드 
+user_posting = "오늘은 정말 기분 좋은 날이야!"
+query_embedding = embedding_model.encode(user_posting).tolist()
+results = collection.query(
+    query_embeddings=[query_embedding],
+    where={"emotion": "기쁨", "animal": "고양이"},
+    n_results=5 
+)
+```
 
 ---
-
-##  검색 흐름 구현
-
-### 입력 감정 기반 필터링
-
-```python
-results = chroma_collection.query(
-    where={"emotion": "슬픔"}  # 예: 감정값 입력
-)
-```
-### 포스팅 내용 임베딩 후 유사 검색
-
-```python
-query_embedding = embedding_model.encode(user_posting)
-top_k_matches = chroma_collection.query(
-    query_embeddings=[query_embedding],
-    n_results=3  # Top-k
-)
-```
 ##  LLM 프롬프트 구성 예시
 
 ```text
