@@ -140,11 +140,7 @@ results = collection.query(
 > 입력 문장 6개 기준
 > KorSTS 벤치마크 기반 (100 샘플)
 
-
-
 ---
-
-
 
 ### 선택 이유
 
