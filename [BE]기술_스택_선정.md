@@ -1,4 +1,4 @@
-<details><summary><h2>언어: ☕JAVA17</h2></summary>
+<details><summary><h2>언어: ☕ JAVA17</h2></summary>
 
 ### Java 17 선택 이유
 
@@ -25,7 +25,7 @@
 - 새로운 기능을 적극 도입하고 싶다면 Java 21도 고려할 수 있지만, 안정성과 실무 사례 중심의 개발에는 Java 17이 더 적합하다.
 </details>
 
-<details><summary><h2>프레임워크: 🌱Spring Boot<h2></summary>
+<details><summary><h2>프레임워크: 🌱 Spring Boot<h2></summary>
 
 ### Spring Boot 선택 이유
 
@@ -122,7 +122,7 @@ ERD 상에서 명확한 관계(Relation)를 가지는 테이블이 많고, 조�
 - 향후 확장성(멀티미디어, 구조 확장)에 유리한 Document 구조 활용
 </details>
 
-<details><summary><h2>실시간 랭킹용 In-memory DB - 🚀Redis (for Event Post Ranking)<h2></summary>
+<details><summary><h2>실시간 랭킹용 In-memory DB - 🚀 Redis (for Event Post Ranking)<h2></summary>
 
 
 
@@ -186,7 +186,7 @@ DEL event:{event_id}:ranking
 ```
 </details>
 
-<details><summary><h2>채팅 및 실시간 알림용 메시지 브로커 도입 -💬 Kafka</h2></summary>
+<details><summary><h2>채팅 및 실시간 알림용 메시지 브로커 도입 - 💬 Kafka</h2></summary>
 
 ### 도입 목적
 Kafka는 실시간 채팅 메시지 처리를 위해 도입되었으며, **비동기 처리 기반의 고성능 메시지 전달 시스템**입니다.  
@@ -205,7 +205,7 @@ Kafka는 실시간 채팅 메시지 처리를 위해 도입되었으며, **비�
 ### 주요 적용 기능
 
 1. **채팅 시스템 (현재 도입)**  
-   - Kafka Topic을 채팅과 알림으로 구
+   - Kafka Topic을 채팅과 알림으로 구성
    - 메시지를 Kafka에 발행 → 소비자가 메시지를 받아 프론트에 실시간 전송  
 
 2. **실시간 알림 시스템 (향후 확장)**  
