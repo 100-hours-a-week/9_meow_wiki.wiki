@@ -4,7 +4,7 @@
 
 **회원가입 API**
 
-- **URL**: `/users/signup`
+- **URL**: `/users`
 - **Method**: `POST`
 
 #### ✅ 요청 예시
@@ -69,7 +69,7 @@
 
 **카카오 로그인 - 인가 URL 요청**
 
-- **URL**: `/auth/kakao/url`
+- **URL**: `/auth/url`
 - **Method**: `GET`
 
 #### ✅ 응답 예시
@@ -698,4 +698,265 @@ POST /posts/{post_id}/postlikes
 
 --- 
 </details>
+
+<details><summary><h2>이벤트 게시물 API</h2></summary>
+
+
+## 1. 이벤트 게시물 역대 이벤트 랭킹 조회 (1~3등만)
+
+### ✅ 요청 메서드 및 URL
+```
+GET /event-posts/rankings
+```
+
+---
+
+### 📥 요청 예시 (쿼리 파라미터)
+```http
+GET /event-posts/rankings?type=weekly-banner
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "success",
+  "data": [
+    {
+      "id": 101,
+      "user_id": 1,
+      "image_url": "https://example.com/image.jpg",
+      "like_count": 152,
+      "rank": 1,
+      "rank_week": 202516,
+      "created_at": "2025-04-08T09:00:00Z"
+    },
+    {
+      "id": 103,
+      "user_id": 2,
+      "image_url": "https://example.com/image2.jpg",
+      "like_count": 147,
+      "rank": 2,
+      "rank_week": 202516,
+      "created_at": "2025-04-07T10:30:00Z"
+    },
+    {
+      "id": 110,
+      "user_id": 4,
+      "image_url": "https://example.com/image3.jpg",
+      "like_count": 130,
+      "rank": 3,
+      "rank_week": 202516,
+      "created_at": "2025-04-06T12:15:00Z"
+    }
+  ]
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 이벤트 페이지에 표시될 지금껏 진행된 모든 주차별 이벤트 게시물 랭킹을 조회하여, 1등부터 3등까지의 정보를 제공합니다. 
+  - `type=weekly-banner`: 지난주 이벤트 Top 3를 보여주며, 메인 페이지 배너로 사용됩니다.
+  - `type=weekly-history`: 전체 주차별 이벤트 Top 3를 보여주며, 이벤트 페이지에서 사용할 수 있습니다.
+
+- **설계 근거**: URL 경로는 일관되게 유지하고, `type` 파라미터로 랭킹 종류를 구분하여 응답을 제공합니다. `weekly-banner`는 지난주 Top 3를, `weekly-history`는 역대 주차별 Top 3를 반환합니다.
+
+---
+
+## 2. 이벤트 게시물 생성
+
+### ✅ 요청 메서드 및 URL
+```
+POST /event-posts
+```
+
+---
+
+### 📥 요청 예시 (Body)
+```json
+{
+  "image_url": "https://example.com/image.jpg"
+}
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "event_post_created",
+  "data": {
+    "event_post_id": 42
+  }
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 사용자가 이벤트 게시물을 생성할 수 있도록 하며, `image_url`을 필수로 받습니다.
+- **설계 근거**: 이벤트 게시물은 `event-posts` 테이블에 따로 관리되며, 이를 통해 이벤트 참여자만의 게시물 랭킹 및 통계를 집계할 수 있습니다. 인증이 필요하여 JWT 토큰을 통한 사용자 인증을 요구합니다.
+
+---
+
+## 3. 이벤트 게시물 좋아요
+
+### ✅ 요청 메서드 및 URL
+```
+POST /event-posts/{event_post_id}/likes
+```
+
+---
+
+### 📥 요청 예시 (Body)
+```json
+{}
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "event_posts_likes_success",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 이벤트 게시물에 좋아요를 누르기 위한 기능입니다.
+- **설계 근거**: 좋아요를 눌렀을 때 서버 리소스가 변경되므로 POST 방식으로 처리됩니다. 인증된 사용자뿐만 아니라 비회원도 좋아요를 누를 수 있습니다.
+
+---
+
+## 4. 주차별 이벤트 게시물 조회
+
+### ✅ 요청 메서드 및 URL
+```
+GET /event-posts?rank_week={rank_week}
+```
+
+---
+
+### 📥 요청 예시 (쿼리 파라미터)
+```http
+GET /event-posts?rank_week=202516
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "success",
+  "data": {
+    "page": 1,
+    "size": 10,
+    "event_posts": [
+      {
+        "id": 42,
+        "user_id": 1,
+        "rank": 1,
+        "image_url": "https://example.com/image1.jpg",
+        "like_count": 150,
+        "created_at": "2025-04-17T10:32:00Z"
+      },
+      {
+        "id": 43,
+        "user_id": 2,
+        "rank": 2,
+        "image_url": "https://example.com/image2.jpg",
+        "like_count": 120,
+        "created_at": "2025-04-16T12:15:00Z"
+      },
+      {
+        "id": 44,
+        "user_id": 3,
+        "rank": 3,
+        "image_url": "https://example.com/image3.jpg",
+        "like_count": 100,
+        "created_at": "2025-04-15T14:20:00Z"
+      }
+    ]
+  }
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 주차별로 이벤트 게시물 랭킹을 조회하여 사용자가 과거 이벤트 히스토리를 확인할 수 있도록 합니다.
+- **설계 근거**: `rank_week` 파라미터를 사용하여 특정 주차의 이벤트 게시물을 랭킹 순으로 조회하며, `page`와 `size` 파라미터로 무한 스크롤을 지원합니다.
+
+---
+
+## 5. 현재 진행중인 이벤트 게시물 조회
+
+### ✅ 요청 메서드 및 URL
+```
+GET /event-posts?page=1&size=9
+```
+
+---
+
+### 📥 요청 예시 (쿼리 파라미터)
+```http
+GET /event-posts?page=1&size=9
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "success",
+  "data": {
+    "page": 1,
+    "size": 10,
+    "event_posts": [
+      {
+        "id": 42,
+        "user_id": 1,
+        "image_url": "https://example.com/image1.jpg",
+        "like_count": 150,
+        "created_at": "2025-04-17T10:32:00Z"
+      },
+      {
+        "id": 43,
+        "user_id": 2,
+        "image_url": "https://example.com/image2.jpg",
+        "like_count": 120,
+        "created_at": "2025-04-16T12:15:00Z"
+      },
+      {
+        "id": 44,
+        "user_id": 3,
+        "image_url": "https://example.com/image3.jpg",
+        "like_count": 100,
+        "created_at": "2025-04-15T14:20:00Z"
+      }
+    ]
+  }
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 현재 진행 중인 이벤트 게시물을 조회하여 실시간으로 이벤트 참여 작품을 확인할 수 있도록 합니다.
+- **설계 근거**: 현재 주차의 게시물만 조회하기 위해 `rank_week` 파라미터 없이 호출되며, 시스템 내부적으로 현재 날짜를 기준으로 필터링됩니다.
+
+---
+
+
+
 
