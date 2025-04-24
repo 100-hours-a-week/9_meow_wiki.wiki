@@ -1,5 +1,164 @@
 링크: https://docs.google.com/spreadsheets/d/1XyWOzuJGba3DY0ZR_srussWm0S-7m48GwihMA-Tg-64/edit?gid=0#gid=0
 
+<details><summary><h2>RESTFUL API Best Practice</h2></summary>
+
+
+## 📌 1. 리소스(Resource)란?
+
+REST에서 **리소스**란 URI로 표현할 수 있는 모든 개념을 의미합니다.  
+예: 사용자(users), 게시물(posts), 댓글(comments), 좋아요(likes), 이벤트 게시물(event-posts)
+
+- URI는 **무엇**(resource)을 식별하고,
+- HTTP 메서드는 **어떻게**(action)를 수행할지를 나타냅니다.
+
+---
+
+## ✅ 1.1 단일 리소스와 컬렉션 리소스
+
+```http
+GET /posts             # 게시물 컬렉션 조회
+GET /posts/{postId}    # 특정 게시물 조회
+```
+
+---
+
+## ✅ 1.2 서브 리소스 표현 (계층 구조)
+
+```http
+GET /posts/{postId}/comments        # 게시물의 댓글 목록
+POST /posts/{postId}/comments       # 게시물에 댓글 추가
+```
+
+---
+
+## 📌 2. 설계 Best Practices
+
+### ✅ 2.1 리소스는 **명사**로 표현할 것
+
+```http
+권장
+GET /posts
+POST /event-posts
+
+비권장
+GET /getAllPosts
+POST /chats/enter
+POST /chats/exit
+```
+
+---
+
+### ✅ 2.1.1 리소스 유형에 따른 명명 규칙
+
+| 유형 | 설명 | 명명 규칙 | 실제 예시 |
+|------|------|------------|------------|
+| Document | 단일 객체 | 단수형 | \`/posts/{postId}\` |
+| Collection | 서버가 관리하는 목록 | 복수형 | \`/posts\`, \`/comments\` |
+| Store | 특정 객체의 하위 목록 | 복수형 | \`/users/{id}/follows\`, \`/posts/{postId}/comments\` |
+
+---
+
+### ✅ 2.2 일관성 있는 URI 설계
+
+####  2.2.1 슬래시(`/`)로 계층 표현
+
+```http
+GET /posts/{postId}/comments        # 특정 게시물의 댓글
+POST /users/{userId}/follows        # 팔로우 요청
+```
+
+####  2.2.2 URI 끝에 슬래시 `/` 사용하지 않기
+
+```http
+잘못된 예시
+GET /posts/
+GET /posts/{id}/comments/
+
+올바른 예시
+GET /posts
+GET /posts/{id}/comments
+```
+
+####  2.2.3 하이픈(`-`)으로 가독성 향상
+
+```http
+GET /event-posts                  # 올바른 예시
+GET /eventposts                   # 가독성 떨어짐
+```
+
+#### 2.2.4 언더스코어(_)는 사용하지 않음  
+→ 일부 화면에서 보이지 않거나 URL 파싱에 문제가 생길 수 있음
+
+####  2.2.5 URI는 소문자만 사용
+
+```http
+# 권장
+GET /posts
+
+# 비권장
+GET /Posts
+```
+
+---
+
+### ✅ 2.3 파일 확장자 사용 금지
+
+```http
+# 비권장
+GET /posts.json
+
+# 권장
+GET /posts
+Accept: application/json
+```
+
+---
+
+### ✅ 2.4 CRUD 동작은 HTTP 메서드로 표현
+
+| 동작 | 메서드 | URI | 설명 |
+|------|--------|-----|------|
+| 조회 | GET    | \`/posts\` | 게시물 전체 조회 |
+| 생성 | POST   | \`/posts\` | 게시물 생성 |
+| 상세 조회 | GET | \`/posts/{postId}\` | 특정 게시물 조회 |
+| 수정 | PUT/PATCH | \`/posts/{postId}\` | 게시물 수정 |
+| 삭제 | DELETE | \`/posts/{postId}\` | 게시물 삭제 |
+
+---
+
+### ✅ 2.5 필터링/정렬/페이지네이션은 쿼리 파라미터 사용
+
+```http
+GET /posts?animal=cat&page=2&size=10&sort=like_count,desc
+```
+
+---
+
+## 📌 3. URI에 동사를 넣지 말 것
+
+```http
+# 비권장
+POST /changePostTone
+POST /likeEventPost
+
+# 권장
+POST /posts/{postId}/tone
+POST /event-posts/{eventPostId}/likes
+```
+
+---
+
+## 📌 4. 특별한 동작은 명확한 리소스로 표현
+
+```http
+
+# 이벤트 게시물 좋아요
+POST /event-posts/{eventPostId}/likes
+```
+
+</details>
+
+
 <details><summary><h2>로그인 및 회원가입 API</h2></summary>
 
 **회원가입 API**
@@ -1474,3 +1633,7 @@ GET /banners
 - **설계 근거**: 배너는 특정 시간 동안만 유효하므로, 서버는 현재 시각이 배너의 `start_time`과 `end_time` 사이에 있는지 확인하고 유효한 배너만 반환합니다. 배너 정보를 클라이언트에 전달하기 위해 GET 메서드를 사용하여 데이터를 조회합니다.
 
 </details>
+
+
+
+
