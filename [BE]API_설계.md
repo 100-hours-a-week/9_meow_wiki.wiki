@@ -954,9 +954,320 @@ GET /event-posts?page=1&size=9
 
 - **목적**: 현재 진행 중인 이벤트 게시물을 조회하여 실시간으로 이벤트 참여 작품을 확인할 수 있도록 합니다.
 - **설계 근거**: 현재 주차의 게시물만 조회하기 위해 `rank_week` 파라미터 없이 호출되며, 시스템 내부적으로 현재 날짜를 기준으로 필터링됩니다.
+</details>
+
+<details><summary><h2>마이페이지 API</h2></summary>
+
+## 1. 해당 유저의 게시물 조회
+
+### ✅ 요청 메서드 및 URL
+```
+GET /posts/?userid={user_id}&page={page}&size=10
+```
+
+### 📥 요청 예시 (쿼리 파라미터)
+```http
+GET /posts/?userid=1&page=0&size=10
+```
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "get_posts_success",
+  "data": [
+    {
+      "id": 101,
+      "userId": 1,
+      "username": "냔옹",
+      "profile_url": "https://example.com/image.jpg",
+      "title": "화창한 날씨",
+      "transformed_content": "기분이 좋다냥",
+      "emotion": "행복",
+      "post_type": "고양이",
+      "image_url": "https://example.com/image.jpg",
+      "like_count": 23,
+      "comment_count": 5,
+      "view_count": 102,
+      "created_at": "2025-04-15T09:00:00Z",
+      "updated_at": "2025-04-15T11:00:00Z"
+    }
+  ]
+}
+```
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 사용자가 마이페이지에서 본인 또는 다른 사용자가 작성한 게시물을 조회할 수 있도록 합니다.
+- **설계 근거**: `userid`를 URL 파라미터로 받아 특정 사용자의 게시물만 조회합니다. 게시물은 페이지네이션을 통해 반환되어 무한스크롤 형식으로 표시됩니다. `page`, `size`는 페이징 처리를 위해 사용됩니다.
 
 ---
 
+## 2. 마이페이지 사용자 정보 상단 조회
 
+### ✅ 요청 메서드 및 URL
+```
+GET /users/profile?userid={user_id}
+```
+
+### 📥 요청 예시 (쿼리 파라미터)
+```http
+GET /users/profile?userid=1
+```
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "nickname": "패션킹",
+  "animalType": "강아지",
+  "profileImageUrl": "https://...",
+  "postCount": 12,
+  "followerCount": 103,
+  "followingCount": 101,
+  "is_following": 1
+}
+```
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 마이페이지 상단에 사용자 정보(닉네임, 동물 유형, 프로필 이미지 등)를 보여주기 위해 해당 정보를 조회합니다.
+- **설계 근거**: 사용자가 마이페이지를 조회할 때, 팔로우 여부(`is_following`)와 같은 정보도 함께 제공하여 UI 상에서 팔로우 버튼 상태를 즉시 반영할 수 있도록 합니다.
+
+---
+
+## 3. 마이페이지 사용자 정보 하단 오른쪽 조회
+
+### ✅ 요청 메서드 및 URL
+```
+GET /users/events?userid={user_id}&page={page}&size=6
+```
+
+### 📥 요청 예시 (쿼리 파라미터)
+```http
+GET /users/events?userid=1&page=0&size=6
+```
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "success",
+  "data": {
+    "page": 1,
+    "size": 10,
+    "event_posts": [
+      {
+        "id": 42,
+        "user_id": 1,
+        "rank": 1,
+        "image_url": "https://example.com/image1.jpg",
+        "like_count": 150,
+        "created_at": "2025-04-17T10:32:00Z"
+      },
+      {
+        "id": 43,
+        "user_id": 2,
+        "rank": 2,
+        "image_url": "https://example.com/image2.jpg",
+        "like_count": 120,
+        "created_at": "2025-04-16T12:15:00Z"
+      }
+    ]
+  }
+}
+```
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 마이페이지 하단 오른쪽에 해당 사용자의 이벤트 참여 이력을 보여주기 위해 설계되었습니다.
+- **설계 근거**: 이벤트 관련 게시물은 일반 게시물과 구분되므로 이를 별도로 조회하는 API를 제공하며, 페이지네이션을 통해 최근 이벤트부터 최신순으로 제공됩니다.
+
+---
+
+## 4. 팔로잉 리스트 조회
+
+### ✅ 요청 메서드 및 URL
+```
+GET /users/followings
+```
+
+### 📥 요청 예시 (쿼리 파라미터 없음)
+```http
+GET /users/followings
+```
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "follows_retrieved_successfully",
+  "data": {
+    "followings": [
+      {
+        "user_id": 10,
+        "nickname": "옹냥이",
+        "animal_type": "고양이",
+        "profile_image_url": "https://example.com/profile1.jpg"
+      },
+      {
+        "user_id": 12,
+        "nickname": "멍스타",
+        "animal_type": "강아지",
+        "profile_image_url": "https://example.com/profile2.jpg"
+      }
+    ]
+  }
+}
+```
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 사용자가 팔로우한 사람들의 목록을 조회하기 위해 설계되었습니다.
+- **설계 근거**: 이 API는 인증된 사용자가 팔로우한 사람들의 정보를 조회하는 데 사용되며, `user_id`는 인증된 사용자의 토큰으로 얻을 수 있습니다.
+
+---
+
+## 5. 팔로워 리스트 조회
+
+### ✅ 요청 메서드 및 URL
+```
+GET /users/followers
+```
+
+### 📥 요청 예시 (쿼리 파라미터 없음)
+```http
+GET /users/followers
+```
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "follows_retrieved_successfully",
+  "data": {
+    "followers": [
+      {
+        "user_id": 10,
+        "nickname": "옹냥이",
+        "animal_type": "고양이",
+        "profile_image_url": "https://example.com/profile1.jpg"
+      },
+      {
+        "user_id": 12,
+        "nickname": "멍스타",
+        "animal_type": "강아지",
+        "profile_image_url": "https://example.com/profile2.jpg"
+      }
+    ]
+  }
+}
+```
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 사용자를 팔로우한 사람들의 목록을 조회하는 API입니다.
+- **설계 근거**: 사용자의 팔로워 목록을 조회하여 프로필 페이지에 표시할 수 있도록 하며, 쿼리 파라미터는 별도로 필요하지 않습니다.
+
+---
+
+## 6. 회원정보 수정
+
+### ✅ 요청 메서드 및 URL
+```
+PATCH /users
+```
+
+### 📥 요청 예시 (본문)
+```json
+{
+  "nickname": "startup",
+  "profile_image_url": "https://image.kr/img.jpg"
+}
+```
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "user_update_success",
+  "data": null
+}
+```
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 사용자가 자신의 닉네임과 프로필 사진을 수정할 수 있도록 합니다.
+- **설계 근거**: JWT 인증을 통해 사용자만 자신의 정보를 수정할 수 있도록 보안 처리가 중요합니다. 수정할 수 있는 항목은 닉네임과 프로필 사진으로 제한되며, 수정 항목만 요청 본문에 포함됩니다.
+
+---
+
+Here's the API documentation for the provided endpoints:
+
+---
+
+## 7. 닉네임 중복 확인
+
+### ✅ 요청 메서드 및 URL
+```
+GET /users/check-nickname?nickname={nickname}
+```
+
+### 📥 요청 예시
+```http
+GET /users/check-nickname?nickname=패션킹
+```
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "available_nickname",
+  "data": null
+}
+```
+OR
+```json
+{
+  "message": "duplicate_nickname",
+  "data": null
+}
+```
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 사용자가 수정하려는 닉네임이 이미 존재하는지 확인하여 중복된 닉네임을 사용하지 않도록 합니다. 이 API는 사용자 프로필에서 닉네임을 수정할 때 유용합니다.
+- **설계 근거**: 닉네임 중복 확인은 클라이언트에서 요청된 닉네임이 다른 사용자에게 이미 사용되고 있는지를 확인하기 위해 설계되었습니다. 인증된 사용자가 닉네임을 변경할 때 이를 확인하는 과정이 필요하며, 중복이 발견되면 적절한 메시지를 반환합니다. 인증되지 않은 접근을 방지하기 위해 JWT 인증이 필요합니다.
+
+---
+
+## 8. 닮은 이미지 반환
+
+### ✅ 요청 메서드 및 URL
+```
+POST {AI_SERVER_URL}/image
+```
+
+### 📥 요청 예시
+```http
+POST /image
+Content-Type: application/json
+
+{
+  "image_url": "https://image.kr/img.jpg"
+}
+```
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "user_image_success",
+  "data": [
+    "https://example.com/image1.jpg",
+    "https://image.com/meow2.jpg",
+    "https://image.com/meow3.jpg"
+  ]
+}
+```
+
+### 💡 목적 및 설계 근거
+
+- **목적**: 사용자가 업로드한 프로필 이미지를 기반으로 AI가 분석하여 가장 닮은 동물 캐릭터 이미지를 반환합니다. 이를 통해 사용자에게 맞춤형 캐릭터 이미지를 제공할 수 있습니다.
+- **설계 근거**: 이 API는 프로필 이미지 URL을 서버에 전달하여 AI가 가장 닮은 이미지를 생성해 반환합니다. 이미지 URL을 전달하여 서버의 부하를 줄이고, 외부 이미지 스토리지를 활용하여 효율적인 데이터 흐름을 유지합니다. 클라이언트는 직접 이미지를 업로드하지 않고 URL만 전달합니다. 인증된 사용자가만 이 요청을 할 수 있도록 JWT 인증을 요구합니다.
+
+---
 
 
