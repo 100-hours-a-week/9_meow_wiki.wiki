@@ -10,9 +10,6 @@
 Node.js, Python, CUDA 등 런타임을 Dockerfile에 고정해, 라이브러리 충돌·보안 패치 누락 위험을 제거합니다.
 - **GPU 추론 서비스 컨테이너화**
 GCP GPU VM 위에서 `nvidia/cuda` 베이스 이미지로 자체 모델 컨테이너를 실행해, 드라이버 설치나 환경 차이 없이 일관된 성능을 보장합니다.
-- **운영·비용 효율화**
-컨테이너 헬스체크 + ASG 자동 교체 → 장애 시 자동 복구
-Nginx 레이어 제거, NAT 인스턴스 사용 등 불필요한 컴포넌트 축소로 월 수십 USD 절감
 - **로그·모니터링 일원화**  
 모든 컨테이너 로그를 CloudWatch Logs, Prometheus, EFK 등으로 중앙 집중  
 이미지 레벨에서 Healthcheck, Readiness probe 설정으로 비정상 컨테이너 자동 교체
