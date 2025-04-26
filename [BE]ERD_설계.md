@@ -261,7 +261,9 @@
 |---------------|----------------|----------------------------------------------------------------------|--------|----------------------------------|
 | `id`          | `int`          | `PRIMARY KEY, AUTO_INCREMENT`                                        | PK     | 알림 고유 식별자                  |
 | `user_id`     | `int`          | `NOT NULL, FOREIGN KEY → users(id)`                                  | FK     | 알림을 받은 사용자의 ID           |
-| `content`     | `text`         | `NOT NULL`                                                           |        | 알림 내용 (예: 댓글 달림, 좋아요, 팔로우) |
+| `content`     | `varchar(20)`         | `NOT NULL`                                                           |        | 알림 내용  |
+| `type`     | `varchar(20)`         | `NOT NULL`                                                           |        | 알림 타입 (예:댓글, 게시글 좋아요,팔로우|
+| `sender_id`     | `int`          | `NOT NULL`                                  |     | 알림의 행동을 한 사용자의 ID           |
 | `is_read`     | `BOOLEAN`      | `DEFAULT FALSE`                                                      |        | 알림 읽음 여부 (`true`면 읽음, `false`면 안 읽음) |
 | `is_deleted`  | `BOOLEAN`      | `DEFAULT FALSE`                                                      |        | 알림 삭제 여부 (소프트 딜리트용)   |
 | `created_at`  | `TIMESTAMP`    | `DEFAULT CURRENT_TIMESTAMP`                                           |        | 알림 생성 시간                    |
