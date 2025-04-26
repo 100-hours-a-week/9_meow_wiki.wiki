@@ -1579,10 +1579,11 @@ Authorization: Bearer {token}
   "message": "notifications_success",
   "data": [
     {
-      "content": "냥옹님이 회원님의 게시글에 좋아요를 눌렀습니다."
+      "content": "냥옹님이 회원님의 게시글에 좋아요를 눌렀습니다.", "type": "post", "number" :1 
+
     },
     {
-      "content": "꼬끼오님이 회원님의 댓글에 답글을 달았습니다."
+      "content": "꼬끼오님이 회원님의 게시글에 댓글을 달았습니다." , "type": "post", "number" :2 
     }
   ]
 }
