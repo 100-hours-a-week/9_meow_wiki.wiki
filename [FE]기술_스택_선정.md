@@ -242,7 +242,7 @@
 </details>
 
 ## API 요청(데이터 패칭) 라이브러리
-> ✅ [TanStack Query 5.74.3](https://tanstack.com/query/latest)
+> ✅ [TanStack Query 5.56.2](https://tanstack.com/query/latest)
 
 ### 비교
 
