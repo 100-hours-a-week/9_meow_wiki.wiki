@@ -7,7 +7,8 @@
 
 # 2.설계 및 기술 자료
 
-## 2-1. ERD
+<details><summary><h2>2.1 ERD</h2></summary>
+
 ![image](https://github.com/user-attachments/assets/37cf84bf-038e-4891-b0e7-5f5f651cf14e)
 ### 게시글 관련 테이블 특징
 
@@ -23,10 +24,84 @@
 - **post_images** 테이블은 게시글에 첨부된 이미지를 관리합니다. 하나의 게시글에 최대 3개의 이미지를 순서대로 저장할 수 있습니다.
 - **post_likes** 테이블은 사용자가 게시글에 좋아요를 눌렀을 때의 정보를 저장합니다. 중복 좋아요를 방지합니다.
 - **comments** 테이블은 게시글에 작성된 댓글을 관리합니다. 댓글은 소프트 딜리트 방식으로 삭제되고, `content`는 AI 서버를 통해 변환된 데이터를 저장합니다.
+### users 테이블
+```sql
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(30) NOT NULL UNIQUE,
+    nickname VARCHAR(10) NOT NULL,
+    animal_type VARCHAR(10) NOT NULL DEFAULT 'cat',
+    profile_image_url VARCHAR(255),
+    is_deleted BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_is_deleted (is_deleted)
+);
+```
+### posts 테이블
+```sql
+CREATE TABLE posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    title VARCHAR(20) NOT NULL,
+    content VARCHAR(200) NOT NULL,
+    emotion VARCHAR(10) NOT NULL,
+    post_type VARCHAR(10) NOT NULL,
+    transformed_content VARCHAR(400) NOT NULL,
+    is_deleted BOOLEAN DEFAULT FALSE,
+    like_count INT DEFAULT 0,
+    comment_count INT DEFAULT 0,
+    view_count INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    INDEX idx_post_type (post_type),
+    INDEX idx_is_deleted (is_deleted)
+);
 
+```
+### post_images 테이블
+```sql
+CREATE TABLE post_images (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL,
+    image_url VARCHAR(255) NOT NULL,
+    image_number INT DEFAULT 0,
+    FOREIGN KEY (post_id) REFERENCES posts(id)
+);
 
-## 2-2. API 명세서
+```
+### post_likes 테이블
+```sql
+CREATE TABLE post_likes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL,
+    user_id INT NOT NULL,
+    is_liked BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (post_id) REFERENCES posts(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    UNIQUE KEY uq_post_user (post_id, user_id)
+);
 
+```
+### comments 테이블
+```sql
+CREATE TABLE comments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL,
+    user_id INT NOT NULL,
+    content VARCHAR(100) NOT NULL,
+    is_deleted BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (post_id) REFERENCES posts(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+```
+</details>
+
+<details><summary><h2>2-2. API 명세서</h2></summary>
 
 ### 1. 게시물 전체 조회 API
 
@@ -596,4 +671,4 @@
   "data": null
 }
 ```
----
+</details>
