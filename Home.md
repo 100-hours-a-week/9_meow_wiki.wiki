@@ -62,7 +62,7 @@
 | Ver2| 05/13 ~ 06/16 | 댓글 말투 변환 기능, 이벤트 기능 추가, 팔로잉/팔로우 기능 | 도커 기반 CI/CD 배포(git actions) | 
 | Ver3| 06/17 ~ 07/07 | 실시간 채팅 기능, 프로필 이미지 추천 기능 | 쿠버네티스 + Jenkins + ArgoCD + terraform 배포 | 
 | Ver4| 07/08 ~ 07/31 | 서비스 모니터링 | EKS + terraform 기반 배포 | 
-
++ MVP : AWS / Ver2~4 : AWS(BE,FE) + GCP(AI)
 <br>
 
 ## 아키텍처 구조
