@@ -297,7 +297,7 @@
     다양한 플러그인을 지원하여 개발 속도를 더욱 높여 줍니다.
 
 ## 빌드 툴
-> MVP : ✅ [Vite 6.3.2](https://ko.vite.dev/)<br/>
+> MVP : ✅ [Vite 6.3.1](https://ko.vite.dev/)<br/>
 > ver.2 이후 : ✅ [Webpack](https://webpack.kr/) or [Turbopack](https://nextjs-ko.org/docs/architecture/turbopack)
 
 ### 비교
