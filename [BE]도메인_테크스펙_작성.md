@@ -1,1 +1,327 @@
-ㄴ
+<details><summary><h2>커뮤니티 도메인 테크스팩</h2></summary>
+
+# 1.배경 (Background)
+커뮤니티 도메인은 게시글 작성, 조회, 수정, 삭제, 댓글 작성 및 관리, 좋아요 기능, 팔로우 기반 피드 등을 담당함.
+사용자들이 게시글을 자유롭게 작성하고 상호작용할 수 있도록 지원하며 게시글에 대한 댓글, 좋아요, 팔로우 기반 개인화된 콘텐츠 제공함.
+게시글, 댓글의 작성자/작성시간/수정시간 관리 무단 삭제, 비정상적인 수정 등을 방지하는 정책을 제공함.
+
+# 2.설계 및 기술 자료
+
+## 2-1. ERD
+
+## 2-2. API 명세서
+
+
+### 1. 게시물 전체 조회 API
+
+| 항목 | 내용 |
+|:----|:-----|
+| 메서드 | GET |
+| URL | `/posts?page={page}&size=10` |
+| 설명 | 전체 게시물을 페이징 방식으로 조회합니다. (무한 스크롤 지원) |
+
+
+###  권한
+- 로그인 **불필수** (비로그인 사용자도 조회 가능)
+- 단, 로그인한 사용자는 게시물별 `is_liked` 정보 제공
+
+
+###  구현 상세
+
+#### 요청 헤더
+- 선택: `Authorization: Bearer {access_token}` (로그인한 경우만)
+
+#### 요청 바디
+- 없음
+
+
+### 처리 로직
+1. Query Parameter에서 `page`, `size` 값을 수신합니다.
+2. 게시물 테이블을 `created_at` 기준 내림차순 정렬하여 페이징 조회합니다.
+3. 각 게시물에 대해 다음 정보를 포함합니다:
+   - id, userId, username, profile_url, title, transformed_content(100자 이내), emotion, post_type, image_url, like_count, comment_count, view_count, created_at, updated_at
+4. 로그인 사용자라면 각 게시물에 대해 `is_liked` 여부 조회하여 설정합니다.
+5. 결과를 리스트 형태로 반환합니다.
+
+---
+
+### 2. 게시물 동물별 조회 API
+
+| 항목 | 내용 |
+|:----|:-----|
+| 메서드 | GET |
+| URL | `/posts?post_type={post_type}&page={page}&size=10` |
+| 설명 | 특정 동물 유형의 게시물을 필터링하여 페이징 조회합니다. |
+
+---
+
+###  권한
+- 로그인 **불필수** (비로그인 사용자도 조회 가능)
+- 단, 로그인한 사용자는 게시물별 `is_liked` 정보 제공
+
+---
+
+###  구현 상세
+
+#### 요청 헤더
+- 선택: `Authorization: Bearer {access_token}` (로그인한 경우만)
+
+#### 요청 바디
+- 없음
+
+---
+
+####  처리 로직
+1. Query Parameter에서 `post_type`, `page`, `size` 값을 수신합니다.
+2. 주어진 `post_type`을 조건으로 게시물 테이블을 필터링합니다.
+3. `created_at` 기준 내림차순 정렬 후 페이징 조회합니다.
+4. 각 게시물에 대해 다음 정보를 포함합니다:
+   - id, userId, username, profile_url, title, transformed_content(100자 이내), emotion, post_type, image_url, like_count, comment_count, view_count, created_at, updated_at
+5. 로그인 사용자라면 각 게시물에 대해 `is_liked` 여부 조회하여 설정합니다.
+6. 결과를 리스트 형태로 반환합니다.
+
+---
+
+
+### 3.  게시물 상세 조회 API
+| 항목 | 내용 |
+|:----|:-----|
+| 메서드 | GET |
+| URL | `/posts/{post_id}` |
+| 설명 | 특정 게시물의 상세 내용을 조회합니다. (댓글 제외) |
+
+---
+
+### 권한
+- 로그인 **불필수** (비로그인 사용자도 조회 가능)
+- 단, 로그인한 사용자는 `is_liked` 정보 제공
+
+---
+
+### 구현 상세
+
+#### 요청 헤더
+- 선택: `Authorization: Bearer {access_token}` (로그인한 경우만)
+
+#### 요청 바디
+- 없음
+
+
+#### 처리 로직
+1. Path Variable로 `post_id`를 수신합니다.
+2. `post_id`에 해당하는 게시물을 데이터베이스에서 조회합니다.
+3. 게시물 상세 정보를 다음과 같이 포함합니다:
+   - id, userId, username, profile_url, title, content(전체), transformed_content, emotion, post_type, image_url, like_count, comment_count, view_count, created_at, updated_at
+4. 로그인 사용자라면 해당 게시물에 대해 `is_liked` 여부 조회하여 설정합니다.
+5. 결과를 단건 형태로 반환합니다.
+#### 응답 예시
+##### 성공 (200)
+```json
+{
+  "message": "get_posts_success",
+  "data": [
+    {
+      "id": 101,
+       "userId": 1,
+"username": "냔옹",
+"profile_url":"https://example.com/image.jpg",
+      "title": "화창한 날씨",
+      "content": "기분이 좋아",
+      "transformed_content": "기분이 좋다냥",
+      "emotion": "행복",
+      "post_type": "고양이",
+      "image_url": "https://example.com/image.jpg",
+      "like_count": 23,
+      "comment_count": 5,
+      "view_count": 102,
+"is_liked":True,
+      "created_at": "2025-04-15T09:00:00Z",
+      "updated_at": "2025-04-15T11:00:00Z",
+ 
+        
+}
+{
+  "message": "internal_server_error",
+  "data": null
+}
+```
+##### 실패 (500)
+```json
+{
+  "message": "internal_server_error",
+  "data": null
+}
+```
+---
+
+### 4. 게시물 댓글 상세 조회 API
+| 항목      | 내용                                                                                       |
+|:---------|:------------------------------------------------------------------------------------------|
+| **메서드** | GET                                                                                         |
+| **URL**    | `/posts/{post_id}/comments?page={page}&size=20`                                              |
+| **설명**   | 게시물의 댓글 정보를 조회합니다.                                                             |
+
+#### 권한
+- 로그인 **불필수** (비로그인 사용자도 조회 가능)
+
+#### 구현 상세
+
+##### 요청 헤더
+- 없음
+
+##### 요청 바디
+- 없음
+
+#### 처리 로직
+1. Path Variable로 `post_id`와 쿼리 파라미터로 `page`, `size`를 수신합니다.
+2. `post_id`에 해당하는 게시물의 댓글을 데이터베이스에서 조회합니다.
+3. 페이징 처리를 통해 한 번에 불러오는 댓글 수를 20개로 제한하여 데이터를 반환합니다.
+4. 댓글 목록을 `message`와 함께 응답합니다.
+5. 실패 시 500 오류를 반환합니다.
+
+#### 응답 예시
+##### 성공 (200)
+```json
+{
+  "message": "get_comments_success",
+  "data": [
+    {
+      "id": 101,
+      "username": "냔옹",
+      "profile_url": "https://example.com/image.jpg",
+      "content": "기분이 좋아"
+    }
+  ]
+}
+{
+  "message": "internal_server_error",
+  "data": null
+}
+```
+##### 실패 (500)
+```json
+{
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+### 5. 게시물 팔로우만 조회 API
+| 항목      | 내용                                                                                       |
+|:---------|:------------------------------------------------------------------------------------------|
+| **메서드** | GET                                                                                         |
+| **URL**    | `/posts/following?page={page}&size=10`                                                     |
+| **설명**   | 로그인한 사용자가 팔로우한 사용자가 쓴 게시글만 보여줍니다.                                   |
+
+#### 권한
+- 로그인 **필수**
+
+#### 구현 상세
+
+##### 요청 헤더
+- `Authorization: Bearer {access_token}` (로그인한 경우만)
+
+##### 요청 바디
+- 없음
+
+#### 처리 로직
+1. Path Variable로 `page`, `size`를 수신합니다.
+2. 로그인한 사용자의 토큰을 검증하여 해당 사용자의 팔로우 목록을 조회합니다.
+3. 팔로우한 사용자가 작성한 게시물만 필터링하여 반환합니다.
+4. 게시물 정보를 `message`와 함께 응답합니다.
+5. 실패 시 500 오류를 반환합니다.
+
+#### 응답 예시
+##### 성공 (200)
+```json
+{
+  "message": "get_posts_success",
+  "data": [
+    {
+      "id": 101,
+      "userId": 1,
+      "username": "냔옹",
+      "profile_url": "https://example.com/image.jpg",
+      "title": "화창한 날씨",
+      "content": "기분이 좋아",
+      "fixed_content": "기분이 좋다냥",
+      "emotion": "행복",
+      "post_type": "고양이",
+      "image_url": "https://example.com/image.jpg",
+      "like_count": 23,
+      "comment_count": 5,
+      "view_count": 102,
+      "is_liked": true,
+      "created_at": "2025-04-15T09:00:00Z",
+      "updated_at": "2025-04-15T11:00:00Z"
+    }
+  ]
+}
+```
+##### 실패 (500)
+```json
+{
+  "message": "internal_server_error",
+  "data": null
+}
+```
+---
+### 6. 게시물 작성 API
+| 항목      | 내용                                                                                       |
+|:---------|:------------------------------------------------------------------------------------------|
+| **메서드** | POST                                                                                       |
+| **URL**    | `/posts`                                                                                   |
+| **설명**   | 새로운 게시물을 작성합니다.                                                               |
+
+#### 권한
+- 로그인 **필수** (토큰 기반 인증이 요구됩니다)
+
+#### 구현 상세
+
+##### 요청 헤더
+- 필수: `Authorization: Bearer {access_token}`
+
+##### 요청 바디
+```json
+{
+  "title": "화창한 날씨",
+  "content": "기분이 좋아",
+  "emotion": "행복",
+  "post_type": "고양이",
+  "image_url": "https://example.com/image.jpg"
+}
+```
+
+#### 처리로직
+1. 사용자로부터 게시물 작성에 필요한 정보를 요청 바디에서 받습니다.
+2. 받은 정보를 바탕으로 새로운 게시물을 생성합니다.
+3. 생성된 게시물에 대해 post_id를 반환합니다.
+4. 클라이언트는 반환된 post_id를 이용하여 게시물 상세 페이지로 이동하거나 게시물 목록을 갱신할 수 있습니다.
+
+#### 응답 예시
+##### 성공 (200)
+```json
+{
+  
+  {"message": "post_creation_success",
+"data": {"post_id": 1}
+}
+
+}
+```
+##### 실패 (401)
+```json
+{
+  
+ {"message": "unauthorized",
+  "data": null}
+}
+
+```
+##### 실패 (500)
+```json
+{
+  "message": "internal_server_error",
+  "data": null
+}
+```
