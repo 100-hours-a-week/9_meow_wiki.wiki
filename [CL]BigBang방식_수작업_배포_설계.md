@@ -88,7 +88,7 @@
     3. 부하 분산 및 안정성: 트래픽이 많은 경우 여러 서버로 부하를 분산시키거나, 장애 발생 시 트래픽을 즉시 다른 서버로 우회할 수 있어 서비스 안정성을 높일 수 있습니다.
     4. 캐싱 및 압축: 정적 리소스의 캐싱, 응답 압축 등을 리버스 프록시에서 처리하여 백엔드 서버의 부담을 줄일 수 있습니다.
     ```
-- gunicorn: FastAPI 실행 서버
+- uvicorn: FastAPI 실행 서버
 - MySQL: 데이터베이스
 - S3 bucket: 사진 등 정적 파일 저장.
 
@@ -249,8 +249,8 @@ fi
 | VPC | 퍼블릭 서브넷 사용, 보안그룹으로 포트 제한 관리 |
 | React | GitHub FE repo → git pull → nginx 통해 라우팅 |
 | Spring Boot | GitHub BE repo → git pull → 내부 API 서버 |
-| FastAPI | GitHub AI repo → git pull → gunicorn으로 실행 |
-| nginx | 80, 443 포트 수신 후 Next.js 트래픽 라우팅 |
+| FastAPI | GitHub AI repo → git pull → uvicorn으로 실행 |
+| nginx | 80, 443 포트 수신 후 React 트래픽 라우팅 |
 | gunicorn | FastAPI 비동기 처리용 WSGI 서버 |
 | MySQL | 내부 데이터베이스로 사용자/로그/세션 저장 |
 | S3 bucket | 사진 등 정적 파일 저장 |
