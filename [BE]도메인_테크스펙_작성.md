@@ -166,7 +166,7 @@ CREATE TABLE comments (
 4. 각 게시물에 대해 다음 정보를 포함합니다:
    - id, userId, username, profile_url, title, transformed_content(100자 이내), emotion, post_type, image_url, like_count, comment_count, view_count, created_at, updated_at
 5. 로그인 사용자라면 각 게시물에 대해 `is_liked` 여부 조회하여 설정합니다.
-6. 결과를 리스트 형태로 반환합니다.
+6. 결과를  반환합니다.
 
 ---
 
@@ -199,7 +199,7 @@ CREATE TABLE comments (
 3. 게시물 상세 정보를 다음과 같이 포함합니다:
    - id, userId, username, profile_url, title, content(전체), transformed_content, emotion, post_type, image_url, like_count, comment_count, view_count, created_at, updated_at
 4. 로그인 사용자라면 해당 게시물에 대해 `is_liked` 여부 조회하여 설정합니다.
-5. 결과를 단건 형태로 반환합니다.
+5. 결과를 반환합니다.
 #### 응답 예시
 ##### 성공 (200)
 ```json
