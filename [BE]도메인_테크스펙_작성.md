@@ -43,7 +43,6 @@ CREATE TABLE users (
 CREATE TABLE posts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
-    title VARCHAR(20) NOT NULL,
     content VARCHAR(200) NOT NULL,
     emotion VARCHAR(10) NOT NULL,
     post_type VARCHAR(10) NOT NULL,
@@ -51,7 +50,6 @@ CREATE TABLE posts (
     is_deleted BOOLEAN DEFAULT FALSE,
     like_count INT DEFAULT 0,
     comment_count INT DEFAULT 0,
-    view_count INT DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id),
