@@ -147,14 +147,21 @@
 
 ### `deploy.sh`
 
+루트에 통합 스크립트를 두고, 수동으로 실행 (`~/scripts/deploy.sh`)
+```
+<ec2 인스턴스 SSH 접속>
+cd ~/scripts
+./deploy.sh
+```
+
 ```
 #!/bin/bash
 
 set -e
 
 echo "📁 설정 파일 존재 여부 확인"
-[ -f ~/backend/src/main/resources/application.yml ] && echo "✔ backend 설정 OK"
-[ -f ~/ai/.env ] && echo "✔ AI 서버 설정 OK"
+[ -f ~/9_meow_be/src/main/resources/application.yml ] && echo "✔ backend 설정 OK"
+[ -f ~/9_meow_ai/.env ] && echo "✔ AI 서버 설정 OK"
 
 
 echo "📦 백업 경로 설정"
@@ -163,43 +170,70 @@ TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 BACKUP_ROOT=~/backup/$TIMESTAMP
 mkdir -p "$BACKUP_ROOT"
 
+# main 브랜치 pull
+# echo "📥 Git Pull 실행"
+# cd ~/9_meow_fe && git pull origin main
+# cd ~/9_meow_be && git pull origin main
+# cd ~/9_meow_ai && git pull origin main
+
+# release 브랜치 체크아웃 후 pull
 echo "📥 Git Pull 실행"
-cd ~/frontend && git pull origin main
-cd ~/backend && git pull origin main
-cd ~/ai && git pull origin main
+cd ~/9_meow_fe \
+  && git fetch origin \
+  && git checkout release \
+  && git pull origin release
+
+cd ~/9_meow_be \
+  && git fetch origin \
+  && git checkout release \
+  && git pull origin release
+
+cd ~/9_meow_ai \
+  && git fetch origin \
+  && git checkout release \
+  && git pull origin release
 
 echo "🗃 기존 파일 백업 시작 → $BACKUP_ROOT"
 
 # 프론트엔드 정적 파일
-sudo mkdir -p "$BACKUP_ROOT/frontend"
-sudo cp -r /var/www/html/* "$BACKUP_ROOT/frontend/"
+sudo mkdir -p "$BACKUP_ROOT/9_meow_fe"
+sudo cp -r /var/www/html/. "$BACKUP_ROOT/9_meow_fe/"
 
 # 백엔드 JAR 파일
+sudo mkdir -p "$BACKUP_ROOT/9_meow_be"
 cp ~/app/app.jar "$BACKUP_ROOT/app.jar"
 
 # FastAPI 서버 코드
-cp ~/app/ai/server.py "$BACKUP_ROOT/server.py"
+sudo mkdir -p "$BACKUP_ROOT/9_meow_ai"
+sudo cp -a ~/app/ai/. "$BACKUP_ROOT/9_meow_ai/"
 
 echo "📦 React 프론트엔드 빌드 및 배포"
-cd ~/frontend
+cd ~/9_meow_fe
 npm install
 npm run build
-sudo rm -rf /var/www/html/*
-sudo cp -r build/* /var/www/html/
+sudo rsync -a --delete build/ /var/www/html/
 
 echo "⚙️ Spring Boot 빌드 및 재시작"
-cd ~/backend
-./gradlew bootJar
+cd ~/9_meow_be
+chmod +x gradlew
+./gradlew clean build
 pkill -f 'java -jar' || true
-cp build/libs/backend-*.jar ~/app/app.jar
+cp build/libs/9-meow-be-*.jar ~/app/app.jar #.jar 파일 이름 형식 확인 필요
 nohup java -jar ~/app/app.jar > ~/logs/backend.log 2>&1 &
 
 echo "⚙️ FastAPI (uvicorn) 재시작"
-cd ~/ai
+cd ~/9_meow_ai
+if [ ! -d ~/app/ai/venv ]; then
+  python3 -m venv ~/app/ai/venv
+fi
+source ~/app/ai/venv/bin/activate
+sudo rsync -a --delete . ~/app/ai/
+pip install --upgrade pip
+pip install --no-cache-dir -r ~/app/ai/requirements.txt
 pkill -f 'uvicorn' || true
-cp server.py ~/app/ai/server.py
 cd ~/app/ai
-nohup uvicorn server:app --host 0.0.0.0 --port 8000 > ~/logs/ai.log 2>&1 &
+nohup ~/app/ai/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000 \
+  --reload >> ~/logs/ai.log 2>&1 &
 
 echo "🔁 Nginx 리로드"
 sudo nginx -t && sudo systemctl reload nginx
@@ -219,14 +253,18 @@ if [ "$HEALTH" != "200" ]; then
 
   echo "🔁 프론트엔드 롤백"
   sudo rm -rf /var/www/html/*
-  sudo cp -r "$BACKUP_ROOT/frontend/"* /var/www/html/
+  sudo cp -r "$BACKUP_ROOT/9_meow_fe/." /var/www/html/
 
   echo "🔁 FastAPI 롤백"
   pkill -f 'uvicorn'
-  cp "$BACKUP_ROOT/server.py" ~/app/ai/server.py
+  sudo rm -rf ~/app/ai
+  cp -a "$BACKUP_ROOT/9_meow_ai/." ~/app/ai/
+  # venv 활성화
+  source ~/app/ai/venv/bin/activate
+  # uvicorn 실행 (venv 내)
   cd ~/app/ai
-  nohup uvicorn server:app --host 0.0.0.0 --port 8000 > ~/logs/ai_rollback.log 2>&1 &
-
+  nohup ~/app/ai/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000 \
+  > ~/logs/ai_rollback.log 2>&1 &
   echo "🚨 롤백 완료"
   exit 1
 else
