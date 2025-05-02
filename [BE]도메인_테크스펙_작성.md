@@ -29,6 +29,9 @@
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(30) NOT NULL UNIQUE,
+kakao_id BIGINT NOT NULL UNIQUE,
+
+
     nickname VARCHAR(10) NOT NULL,
     animal_type VARCHAR(10) NOT NULL DEFAULT 'cat',
     profile_image_url VARCHAR(255),
