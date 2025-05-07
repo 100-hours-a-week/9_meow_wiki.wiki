@@ -19,6 +19,7 @@
 * [4.Release-Planning](4.Release‐Planning)
 * [5.Sprint-Planning](5.Sprint‐Planning)
 * [6.Sprint-Backlog](6.Sprint‐Backlog)
+* [6.1.MileStone](6.1.MileStone)
 * [7.Review](7.Review)
 * [8.Retrospective](8.Retrospective)
 
