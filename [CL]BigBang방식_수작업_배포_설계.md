@@ -145,74 +145,93 @@
 - 롤백 전략: 배포 전 프론트엔드 정적 파일, 백엔드 JAR 파일, AI 서버 코드(`server.py`)를 `~/rollback` 경로에 자동 백업하고,  
   헬스체크 실패 시 이를 이용해 **자동 롤백** 처리 (`deploy.sh` 내부에서 실행)
 
-### `deploy.sh`
-
-루트에 통합 스크립트를 두고, 수동으로 실행 (`~/meow/deploy.sh`)
-```
-<ec2 인스턴스 SSH 접속>
-cd ~/meow
-./deploy.sh
-```
+### 디렉토리 구조
 
 ```
-#!/bin/bash
+root/
+├── app/
+│   ├── ai/
+│   └── app.jar
+├── backup/
+│   └── {YYYYMMDD_HHMMSS}/
+│       ├── 9_meow_ai/
+│       ├── 9_meow_be/
+│       └── 9_meow_fe/
+├── meow/
+│   ├── 9_meow_ai/
+│   ├── 9_meow_be/
+│   ├── 9_meow_fe/
+│   ├── ai-deploy.sh
+│   ├── be-deploy.sh
+│   └── fe-deploy.sh
+```
 
-set -e
+### `ai-deploy.sh`
 
-echo "📁 설정 파일 존재 여부 확인"
-[ -f ~/meow/9_meow_be/src/main/resources/application.yml ] && echo "✔ backend 설정 OK"
-[ -f ~/meow/9_meow_ai/.env ] && echo "✔ AI 서버 설정 OK"
-
-
+```
 echo "📦 백업 경로 설정"
 
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 BACKUP_ROOT=~/backup/$TIMESTAMP
 mkdir -p "$BACKUP_ROOT"
+chown "$USER":"$USER" "$BACKUP_DIR"
 
-# main 브랜치 pull
-# echo "📥 Git Pull 실행"
-# cd ~/9_meow_fe && git pull origin main
-# cd ~/9_meow_be && git pull origin main
-# cd ~/9_meow_ai && git pull origin main
-
-# 기존 디렉터리 삭제 후 다시 클론
-cd ~/meow/
-rm -rf ~/meow/9_meow_fe
-rm -rf ~/meow/9_meow_be
+echo "📥 Git Clone 실행"
 rm -rf ~/meow/9_meow_ai
-git clone https://github.com/100-hours-a-week/9_meow_fe.git
-git clone https://github.com/100-hours-a-week/9_meow_be.git
+cd ~/meow/
 git clone https://github.com/100-hours-a-week/9_meow_ai.git
 
-# release 브랜치 체크아웃 후 pull
-echo "📥 Git Pull 실행"
-cd ~/meow/9_meow_fe \
-  && git fetch origin \
-  && git checkout release \
-  && git pull origin release
-
-cd ~/meow/9_meow_be \
-  && git fetch origin \
-  && git checkout release \
-  && git pull origin release
-
-cd ~/meow/9_meow_ai \
-  && git fetch origin \
-  && git checkout release \
-  && git pull origin release
-
 echo "🗃 기존 파일 백업 시작 → $BACKUP_ROOT"
-
-# 1) 프론트엔드 백업 (html 파일이 있을 때만)
-sudo mkdir -p "$BACKUP_ROOT/9_meow_fe"
-if [ -d /var/www/html ] && [ "$(ls -A /var/www/html)" ]; then
-  sudo cp -a /var/www/html/. "$BACKUP_ROOT/9_meow_fe/"
+sudo mkdir -p "$BACKUP_ROOT/9_meow_ai"
+if [ -d ~/app/ai ]; then
+  sudo cp -a ~/app/ai/. "$BACKUP_ROOT/9_meow_ai/"
+  echo "🗃 FastAPI 백업 완료 → $BACKUP_ROOT/9_meow_ai"
 else
-  echo "⚠️ /var/www/html 이 비어있거나 없어서 프론트엔드 백업을 건너뜁니다."
+  echo "⚠️ ~/app/ai 디렉터리가 없어 FastAPI 백업을 건너뜁니다."
 fi
 
-# 2) 백엔드 JAR 백업 (app.jar 있을 때만)
+
+echo "⚙️ .env 파일 설정"
+cat > .env <<EOF
+GOOGLE_API_KEYS =
+GOOGLE_API_KEYS_list=
+EOF
+
+export PYTHONPATH=$PWD:$PYTHONPATH
+
+echo "🦄 FastAPI (uvicorn) 재시작"
+cd ~/meow/9_meow_ai 
+git checkout dev
+cp -a ~/meow/9_meow_ai/. ~/app/ai/
+
+python3 -m venv .venv
+source .venv/bin/activate
+
+pip install -r requirements.txt
+
+python3 -m uvicorn ai_server.main:app --host 0.0.0.0 --port 8000 --reload
+
+```
+
+### `be-deploy.sh`
+
+```
+echo "📦 백업 경로 설정"
+
+TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+BACKUP_ROOT=~/backup/$TIMESTAMP
+mkdir -p "$BACKUP_ROOT"
+chown "$USER":"$USER" "$BACKUP_DIR"
+
+echo "⚙️ 환경변수 설정"
+export AWS_ACCESS_KEY_ID=
+export AWS_SECRET_ACCESS_KEY=
+
+echo "📥 Git Clone 실행"
+rm -rf 9_meow_be
+git clone https://github.com/100-hours-a-week/9_meow_be.git
+
+echo "🗃 기존 파일 백업 시작 → $BACKUP_ROOT"
 sudo mkdir -p "$BACKUP_ROOT/9_meow_be"
 if [ -f ~/app/app.jar ]; then
   cp ~/app/app.jar "$BACKUP_ROOT/9_meow_be/app.jar"
@@ -220,86 +239,51 @@ else
   echo "⚠️ ~/app/app.jar 이 없어 백엔드 JAR 백업을 건너뜁니다."
 fi
 
-# 3) FastAPI 전체 백업 (ai 디렉터리 있을 때만)
-sudo mkdir -p "$BACKUP_ROOT/9_meow_ai"
-if [ -d ~/app/ai ]; then
-  sudo cp -a ~/app/ai/. "$BACKUP_ROOT/9_meow_ai/"
-else
-  echo "⚠️ ~/app/ai 디렉터리가 없어 FastAPI 백업을 건너뜁니다."
-fi
+cd 9_meow_be/
+git checkout develop
 
-echo "📦 React 프론트엔드 빌드 및 배포"
-cd ~/meow/9_meow_fe
-npm install
-npm run build
-sudo rsync -a --delete build/ /var/www/html/
-
-echo "⚙️ Spring Boot 빌드 및 재시작"
-cd ~/meow/9_meow_be
+echo "🌱 Spring Boot 빌드 및 재시작"
 chmod +x gradlew
 ./gradlew clean build
-pkill -f 'java -jar' || true
-cp build/libs/meow-be-*.jar ~/app/app.jar #.jar 파일 이름 형식 확인 필요
+
+cd 9_meow_be/
+cp build/libs/!(*-plain.jar) ~/app/app.jar
 nohup java -jar ~/app/app.jar > ~/logs/backend.log 2>&1 &
+```
 
-echo "⚙️ FastAPI (uvicorn) 재시작"
-cd ~/meow/9_meow_ai
-if [ ! -d ~/app/ai/venv ]; then
-  python3 -m venv ~/app/ai/venv
-fi
-source ~/app/ai/venv/bin/activate
-sudo rsync -a --delete . ~/app/ai/
-pip install --upgrade pip
-pip install --no-cache-dir -r ~/app/ai/requirements.txt
-pkill -f 'uvicorn' || true
-cd ~/app/ai
-nohup ~/app/ai/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000 \
-  --reload >> ~/logs/ai.log 2>&1 &
+### `fe-deploy.sh`
 
-echo "🔁 Nginx 리로드"
-sudo nginx -t && sudo systemctl reload nginx
+```
+echo "📦 백업 경로 설정"
 
-echo "⏳ 10초 대기 후 헬스체크 시작..."
-sleep 10
+TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+BACKUP_ROOT=~/backup/$TIMESTAMP
+mkdir -p "$BACKUP_ROOT"
+chown "$USER":"$USER" "$BACKUP_DIR"
 
-HEALTH=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/healthcheck)
+echo "📥 Git Clone 실행"
+rm -rf 9_meow_fe
+git clone https://github.com/100-hours-a-week/9_meow_fe.git
 
-if [ "$HEALTH" != "200" ]; then
-  echo "❌ 헬스체크 실패! 롤백 시작"
-
-  echo "🔁 백엔드 롤백"
-  if [ -f "$BACKUP_ROOT/9_meow_be/app.jar" ]; then
-    pkill -f 'java -jar'
-    cp "$BACKUP_ROOT/9_meow_be/app.jar" ~/app/app.jar
-    nohup java -jar ~/app/app.jar > ~/logs/app_rollback.log 2>&1 &
-  else
-    echo "⚠️ 백엔드 백업이 없어 롤백 JAR 복원을 건너뜁니다."
-  fi
-
-  echo "🔁 프론트엔드 롤백"
-  if [ -d "$BACKUP_ROOT/9_meow_fe" ] && [ "$(ls -A "$BACKUP_ROOT/9_meow_fe")" ]; then
-    sudo rm -rf /var/www/html/*
-    sudo cp -a "$BACKUP_ROOT/9_meow_fe/." /var/www/html/
-  else
-    echo "⚠️ 프론트엔드 백업이 없어 롤백을 건너뜁니다."
-  fi
-
-  echo "🔁 FastAPI 롤백"
-  if [ -d "$BACKUP_ROOT/9_meow_ai" ]; then
-    pkill -f 'uvicorn'
-    sudo rm -rf ~/app/ai
-    cp -a "$BACKUP_ROOT/9_meow_ai/." ~/app/ai/
-    source ~/app/ai/venv/bin/activate
-    nohup ~/app/ai/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000 > ~/logs/ai_rollback.log 2>&1 &
-  else
-    echo "⚠️ FastAPI 백업이 없어 롤백을 건너뜁니다."
-  fi
-
-  echo "🚨 롤백 완료"
-  exit 1
+echo "🗃 기존 파일 백업 시작 → $BACKUP_ROOT"
+sudo mkdir -p "$BACKUP_ROOT/9_meow_fe"
+if [ -d /var/www/html ] && [ "$(ls -A /var/www/html)" ]; then
+  sudo cp -a /var/www/html/. "$BACKUP_ROOT/9_meow_fe/"
 else
-  echo "✅ 배포 성공"
+  echo "⚠️ /var/www/html 이 비어있거나 없어서 프론트엔드 백업을 건너뜁니다."
 fi
+
+cd 9_meow_fe/
+git checkout dev
+
+echo "📦 React 프론트엔드 빌드"
+npm install
+VITE_API_URL=http://www.meowng.com:8080 npm run build
+
+echo "📦 빌드 후 정적파일 Copy"
+# build 후 생성된 정적파일 /var/www/html/로 copy
+sudo rm -rf /var/www/html/*
+sudo cp -r ./dist/* /var/www/html/
 
 ```
 
