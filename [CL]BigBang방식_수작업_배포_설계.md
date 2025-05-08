@@ -148,7 +148,7 @@
 ### 디렉토리 구조
 
 ```
-root/
+/home/ubuntu/
 ├── app/
 │   ├── ai/
 │   └── app.jar
