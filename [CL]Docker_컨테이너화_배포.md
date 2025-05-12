@@ -82,8 +82,8 @@ flowchart LR
     - ASG / ECS Deployment에서 기존 컨테이너를 하나씩 교체
     - `minimumHealthyPercent=100%`, `maximumPercent=200%` 설정으로 무중단 보장
 - **Dev vs Prod**
-    - **Dev**: 단일 EC2 인스턴스 (t3.small), Docker Compose 기반 → 비용 경량화
-    - **Prod**: Multi-AZ ASG + ALB + NAT 인스턴스 + RDS + S3 + GCP GPU
+    - **Dev**: 단일 EC2 인스턴스 MVP 배포에 사용하던 단일 인스턴스 + docker
+    - **Prod**: Multi-AZ ASG + ALB + Auto Scaling + NAT 인스턴스 + MySQL(EC2) + S3 + ECR + GCP GPU
 
 ---
 
@@ -95,7 +95,7 @@ flowchart LR
     - **EC2 t3.small** ×1 (Public Subnet, 퍼블릭 IP 할당)
     - **Docker Compose**로 Frontend, Backend 실행
     - **NAT Gateway** 생략 (퍼블릭 IP → 직접 GCP 호출 or EC2로 NAT Gateway 대체)
-    - **RDS**: db.t3.micro (Single-AZ), 최소 샘플 데이터
+    - **MySQL(EC2)**: db.t3.micro (Single-AZ), 최소 샘플 데이터
     - **S3**: 로컬 테스트 시 LocalStack S3, 스테이지 시 테스트 전용 버킷
 - **네트워크**
     - 보안 그룹:
@@ -190,7 +190,7 @@ NAT | NAT Gateway | NAT EC2 인스턴스 (t3.micro)
 ALB | ALB (80/443) | ALB (80/443)
 Frontend ASG | EC2+Docker Compose / ECS/EKS 향후 전환 | EC2+Docker Compose (min=1, max=2)
 Backend ASG | EC2+Docker Compose / ECS/EKS 향후 전환 | EC2+Docker Compose (min=1, max=2)
-RDS | Multi-AZ MySQL | Single-AZ db.t3.micro (샘플 데이터)
+MySQL(EC2) | Multi-AZ MySQL | Single-AZ db.t3.micro (샘플 데이터)
 S3 | S3 Bucket → VPC Endpoint | S3 Bucket 또는 LocalStack (테스트용)
 GCP GPU VM | Public HTTPS endpoint | Public HTTPS endpoint (Backend가 NAT 인스턴스 통해 호출)
 
@@ -201,11 +201,13 @@ GCP GPU VM | Public HTTPS endpoint | Public HTTPS endpoint (Backend가 NAT 인�
 
 - **인프라**
     - **VPC**: Public/Private 분리
-    - **ALB** (80/443) + **NAT 인스턴스**(t3.micro)
+    - **ALB X 2** (80/443) + **NAT 인스턴스**(t3.micro)
     - **Private Subnet**: ASG (Frontend 1–4, Backend 2–6), RDS Multi-AZ, S3, VPC Endpoint
     - **GCP GPU VM** (Model Inference, T4), 퍼블릭 HTTPS 엔드포인트
+    - **Auto Scaling** frontend, backend 각각 auto scaling
 - **네트워크 & 보안**
-    - ALB → Frontend/Backend 타겟 그룹
+    - ALB → Frontend 타겟 그룹
+    - Frontend -> ALB -> Backend 타겟 그룹
     - Backend → NAT → Internet → GCP GPU
     - 보안 그룹: 최소 권한 원칙
 - **배포**
@@ -260,7 +262,7 @@ sequenceDiagram
   Mon-->>ProdCI: 실패 시 롤백 트리거
 ```
 ## 3. 클라우드 구조 다이어그램
-![image](https://github.com/user-attachments/assets/f7dd0589-49ad-46eb-9d16-c1fa28948739)
+<img width="976" alt="image" src="https://github.com/user-attachments/assets/4aeee2a6-e4fd-441e-a702-a11a84b1f0c3" />
 
 
 Dockerfile 예시 (Backend)
@@ -324,7 +326,7 @@ done
 ## 6. 롤백 전략
 ```yaml
 rollback:
-    if: failure()                      # smoke-test 실패 시에만
+    if: failure()                      # smoke-test 실패 시
     needs: smoke-test
     runs-on: ubuntu-latest
     steps:
