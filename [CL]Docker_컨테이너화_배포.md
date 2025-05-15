@@ -201,13 +201,13 @@ GCP GPU VM | Public HTTPS endpoint | Public HTTPS endpoint (Backend가 NAT 인�
 
 - **인프라**
     - **VPC**: Public/Private 분리
-    - **ALB X 2** (80/443) + **NAT 인스턴스**(t3.micro)
+    - **ALB** (80/443) + **NAT 인스턴스**(t3.micro)
     - **Private Subnet**: ASG (Frontend 1–4, Backend 2–6), RDS Multi-AZ, S3, VPC Endpoint
     - **GCP GPU VM** (Model Inference, T4), 퍼블릭 HTTPS 엔드포인트
     - **Auto Scaling** frontend, backend 각각 auto scaling
 - **네트워크 & 보안**
     - ALB → Frontend 타겟 그룹
-    - Frontend -> ALB -> Backend 타겟 그룹
+    - Frontend -> Backend (port: 8000 ~ 8900 까지 10 단위로 분리)
     - Backend → NAT → Internet → GCP GPU
     - 보안 그룹: 최소 권한 원칙
 - **배포**
@@ -262,7 +262,8 @@ sequenceDiagram
   Mon-->>ProdCI: 실패 시 롤백 트리거
 ```
 ## 3. 클라우드 구조 다이어그램
-<img width="976" alt="image" src="https://github.com/user-attachments/assets/4aeee2a6-e4fd-441e-a702-a11a84b1f0c3" />
+<img width="529" alt="image" src="https://github.com/user-attachments/assets/f1a3b32b-6a41-4c59-8b73-d22995d3f2a1" />
+
 
 
 Dockerfile 예시 (Backend)
