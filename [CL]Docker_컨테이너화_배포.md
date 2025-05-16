@@ -207,13 +207,66 @@ GCP GPU VM | Public HTTPS endpoint | Public HTTPS endpoint (Backend가 NAT 인�
     - **Auto Scaling** frontend, backend 각각 auto scaling
 - **네트워크 & 보안**
     - ALB → Frontend 타겟 그룹
-    - Frontend -> Backend (port: 8000 ~ 8900 까지 10 단위로 분리)
+    - Frontend -> alb -> Backend (분리된 auto scaling group) 
     - Backend → NAT → Internet → GCP GPU
     - 보안 그룹: 최소 권한 원칙
 - **배포**
     - GitHub Actions CD: `main` 브랜치 머지 시 ECR 푸시 → ASG Rolling Update
     - CloudWatch Alarm 실패 시 자동 롤백 스크립트 실행
+- **단일 alb 보안사항 및 대처방안**
+* 원인: 비용 문제로 alb를 하나만 사용. frontend, backend 각각 auto scaling하여 효율화하기 위해 auto scaling group을 모두 public alb에 연결 
+* 문제: 내부 ALB 없이 Public ALB만 사용할 경우 -> backend 경로가 사용자에게 노출되어 보안 위험 발생
+* 해결: Backend Security Group에서 Inbound를 alb로만 허용. JWT를 사용해 사용자 인증(이미 구현되어있음). WAF + CloudWatch를 사용해 비정상 접근, 입력 감지.
 
+| 컴포넌트         | 설명                                                                 |
+| --------------- | -------------------------------------------------------------------- |
+| **ALB**           | Internet-facing, Listener(80/443)                                    |
+| **Target Group**  | tg-frontend → Frontend ASG<br>tg-backend → Backend ASG               |
+| **ASG-Frontend**  | Frontend 서버 풀<br>스케일링 지표: RPS, CPU, 메모리 등               |
+| **ASG-Backend**   | Backend 서버 풀<br>스케일링 지표: 레이턴시, 큐 길이, CPU 등          |
+| **SGalb**         | Inbound: 0.0.0.0/0 → 80, 443                                         |
+| **SGfe (FE EC2)** | Inbound: SGalb → 80, 443                                             |
+| **SGbe (BE EC2)** | Inbound: SGalb → 80, 443<br>또는 SGfe → 80, 443                       |
+| **Subnet**        | Front/Back EC2 모두 Private Subnet (퍼블릭 IP 없음)                  |
+
+3.1 ALB → Target Group → ASG
+ALB Listener(80/443)
+
+Path-based Rule
+
+/api/* → tg-backend
+
+/* → tg-frontend
+
+각 Target Group에 해당 ASG 자동 등록/제거
+
+3.2 Security Group
+
+SGalb
+
+```yaml
+Inbound:
+  - Source: 0.0.0.0/0
+    Port: 80, 443
+```
+SGfe
+```yaml
+Inbound:
+  - Source: SGalb
+    Port: 80, 443
+```
+SGbe (선택 1)
+```yaml
+Inbound:
+  - Source: SGalb
+    Port: 80, 443
+```
+SGbe (선택 2)
+```yaml
+Inbound:
+  - Source: SGfe
+    Port: 80, 443
+```
 <h2>2.4 모니터링 방안</h2>
 
 종류 | 수집 대상 | 도구 | 알림 설정
