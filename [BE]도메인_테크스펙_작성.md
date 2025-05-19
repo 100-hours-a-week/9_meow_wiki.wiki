@@ -275,11 +275,30 @@ CREATE TABLE comments (
 - 없음
 
 #### 처리 로직
-1. Path Variable로 `post_id`와 쿼리 파라미터로 `page`, `size`를 수신합니다.
-2. `post_id`에 해당하는 게시물의 댓글을 데이터베이스에서 조회합니다.
-3. 페이징 처리를 통해 한 번에 불러오는 댓글 수를 20개로 제한하여 데이터를 반환합니다.
-4. 댓글 목록을 `message`와 함께 응답합니다.
-5. 실패 시 500 오류를 반환합니다.
+1. 클라이언트로부터 다음 데이터를 수신:
+   - Path Variable: `postId` (게시글 ID)
+   - Query Parameter: `page`, `size` (기본값: 0페이지, 20개)
+   - Authorization 헤더에서 JWT 추출 → `userId` 파싱 (비로그인 사용자일 경우 null)
+
+2. `PageRequest`를 생성하여 `createdAt` 기준 내림차순으로 페이징 처리
+
+3. `commentRepository.findByPostIdAndIsDeletedFalse(postId, pageable)` 실행
+   - 해당 게시글의 삭제되지 않은 댓글들을 페이징하여 조회
+
+4. 조회된 `Comment` 리스트를 `CommentResponseDto`로 변환
+   - 포함되는 필드:
+     - `id`: 댓글 ID
+     - `userId`: 작성자 ID
+     - `nickname`: 작성자 닉네임
+     - `profileImageUrl`: 작성자 프로필 이미지
+     - `transformedContent`: 댓글 내용
+     - `postType`: 게시물의 동물 타입
+     - `createdAt`: 생성 일시 (문자열로 변환)
+     - `isMyComment`: 현재 로그인한 사용자가 작성한 댓글인지 여부
+
+5. `PageResponse<CommentResponseDto>` 객체로 감싸서 응답 반환
+   - 페이징 정보 포함:
+     - `pageNumber`, `totalPages`, `totalElements`, `pageSize`, `isLast`
 
 #### 응답 예시
 ##### 성공 (200)
@@ -292,6 +311,7 @@ CREATE TABLE comments (
       "username": "냔옹",
       "profile_url": "https://example.com/image.jpg",
       "content": "기분이 좋아"
+      "MyComment": true
     }
   ]
 }
@@ -484,9 +504,32 @@ CREATE TABLE comments (
 2. `HttpServletRequest`의 Authorization 헤더에서 JWT를 추출하고, 사용자 ID를 파싱합니다.
    - 없거나 유효하지 않은 경우 예외 처리 또는 인증 실패 처리
 3. post_id에 해당하는 게시물을 데이터베이스에서 조회합니다.
-4. content와 fixed_content를 수정합니다.
-5. 게시물 수정 후, 수정된 post_id를 반환합니다.
-6. 수정된 게시물의 정보를 클라이언트에게 반환합니다.
+4. AI 변환 서비스(`aiContentClient`)를 호출하여  내용이 말투 변환된 `transformedContent` 생성
+   - `aiContentClient.transformContent(content, emotion, postType)`
+
+5. 이미지 파일 리스트에서 실제 파일만 필터링합니다.
+   - `isEmpty == false && getOriginalFilename() != null` 조건
+
+6. 필터링된 이미지들을 S3에 업로드하고, 반환된 이미지 URL 리스트를 수신합니다.
+   - `s3Service.uploadImages(filteredImages)`
+
+7. 이미지가 있을 경우, 첫 번째 이미지를 썸네일로 업로드하여 썸네일 URL을 생성합니다.
+   - `s3Service.uploadThumbnail(firstImage)`
+
+8. 사용자 ID로부터 `User` 엔티티를 조회합니다.
+   - 존재하지 않으면 `IllegalArgumentException("User not found")` 예외 발생
+
+9. 게시글(Post) 엔티티를 생성하고 DB에 저장합니다.
+   - 필드 구성:
+     - `user`, `content`, `emotion`, `postType`, `transformedContent`
+     - `thumbnailUrl`, `likeCount=0`, `commentCount=0`, `isDeleted=false`
+     - `createdAt`, `updatedAt`: 현재 시각 (Asia/Seoul 기준)
+
+10. 게시글에 연결된 이미지들을 `PostImage` 엔티티로 생성하고 저장합니다.
+   - 각 이미지에 대해 `imageUrl`, `imageNumber(index)` 부여
+
+11. 생성된 게시글의 ID를 클라이언트에게 HTTP 200 OK 응답으로 반환합니다.
+   - `{ "id": 101 }`
 #### 응답 예시
 ##### 성공 (200)
 ```json
