@@ -348,11 +348,34 @@ CREATE TABLE comments (
 - 없음
 
 #### 처리 로직
-1. Path Variable로 `page`, `size`를 수신합니다.
-2. 로그인한 사용자의 토큰을 검증하여 해당 사용자의 팔로우 목록을 조회합니다.
-3. 팔로우한 사용자가 작성한 게시물만 필터링하여 반환합니다.
-4. 게시물 정보를 `message`와 함께 응답합니다.
-5. 실패 시 500 오류를 반환합니다.
+1. **Authorization 헤더에서 JWT 추출**
+   - `Authorization: Bearer {access_token}`
+   - `tokenProvider.extractTokenFromHeader(request)` 로 토큰 추출
+   - `tokenProvider.getUserIdFromToken(token)` 으로 `userId` 확인
+   - 토큰이 없거나 유효하지 않으면 401 Unauthorized 응답
+
+2. **Pageable 객체 생성**
+   - `page`, `size` 파라미터를 기반으로 `PageRequest` 생성
+   - 예: `PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))`
+
+3. **로그인 사용자가 팔로우한 사용자 목록 조회**
+   - `followRepository.findFollowedUserIdsByFollowerId(userId)`
+   - 반환 타입: `List<Integer> followedUserIds`
+
+4. **팔로우한 사용자들이 작성한 게시글 조회**
+   - `postRepository.findByUserIdInAndIsDeletedFalse(followedUserIds, pageable)`
+   - 조건:
+     - 작성자가 팔로우 대상에 포함
+     - 삭제되지 않은 게시글만
+     - 최신순 정렬 및 페이징
+
+5. **게시글 리스트를 DTO로 변환**
+   - `postMapper.toDto(post, userId)` 활용
+   - 각 게시글에 대해 현재 사용자가 좋아요를 눌렀는지, 댓글 수 등 포함
+
+6. **PageResponse<PostDto> 형태로 응답 생성**
+   - 콘텐츠 리스트 + 페이지 번호 + 전체 페이지 수 + 전체 요소 수 + 현재 페이지 크기 + 마지막 페이지 여부 포함
+
 
 #### 응답 예시
 ##### 성공 (200)
