@@ -152,10 +152,14 @@ CREATE TABLE comments (
    - `view_count`: 조회 수  
    - `created_at`: 생성 시각  
    - `updated_at`: 수정 시각
+   - `MyPost`: 자신의 게시물인지 여부
+   - `Liked`: 게시물 좋아요 여부
+   
 
-4. 로그인 사용자라면 각 게시물에 대해 `is_liked` 여부를 조회하여 설정합니다.  
+
+4. 로그인 사용자라면 각 게시물에 대해 `Liked` 여부를 조회하여 설정합니다.  
    - `postLikeRepository.existsByPostIdAndUserId(postId, userId)`  
-   - 비로그인 사용자는 `is_liked = false` 처리
+   - 비로그인 사용자는 `Liked = false` 처리
 
 5. 결과를 리스트 형태로 `Page<PostSummaryDto>`에 담아 응답합니다.  
    - 응답 구조 예시:
@@ -293,7 +297,7 @@ CREATE TABLE comments (
      - `profileImageUrl`: 작성자 프로필 이미지
      - `transformedContent`: 댓글 내용
      - `postType`: 게시물의 동물 타입
-     - `createdAt`: 생성 일시 (문자열로 변환)
+     - `createdAt`: 생성 일시
      - `isMyComment`: 현재 로그인한 사용자가 작성한 댓글인지 여부
 
 5. `PageResponse<CommentResponseDto>` 객체로 감싸서 응답 반환
@@ -399,7 +403,9 @@ CREATE TABLE comments (
       "view_count": 102,
       "is_liked": true,
       "created_at": "2025-04-15T09:00:00Z",
-      "updated_at": "2025-04-15T11:00:00Z"
+      "updated_at": "2025-04-15T11:00:00Z",
+      "liked": "true",
+      "MyPost": "true"
     }
   ]
 }
@@ -430,7 +436,6 @@ CREATE TABLE comments (
 ##### 요청 바디
 ```json
 {
-  "title": "화창한 날씨",
   "content": "기분이 좋아",
   "emotion": "행복",
   "post_type": "고양이",
