@@ -115,7 +115,7 @@ CREATE TABLE comments (
 
 ###  권한
 - 로그인 **불필수** (비로그인 사용자도 조회 가능)
-- 단, 로그인한 사용자는 게시물별 `is_liked` 정보 제공
+- 단, 로그인한 사용자는 게시물별 `liked`, `myPost` 정보 제공
 
 
 ###  구현 상세
@@ -141,25 +141,24 @@ CREATE TABLE comments (
    - `id`: 게시글 ID  
    - `userId`: 작성자 ID  
    - `username`: 작성자 닉네임  
-   - `profile_url`: 작성자 프로필 이미지 URL  
+   - `profileImageUrl`: 작성자 프로필 이미지 URL  
    - `title`: 게시글 제목  
-   - `transformed_content`: 게시글 내용 요약 (100자 이내로 자름)  
+   - `transformedContent`: 게시글 내용 요약 
    - `emotion`: 감정 값  
-   - `post_type`: 게시글 유형  
-   - `image_url`: 대표 이미지 URL (예: 첫 번째 이미지)  
-   - `like_count`: 좋아요 수  
-   - `comment_count`: 댓글 수  
-   - `view_count`: 조회 수  
-   - `created_at`: 생성 시각  
-   - `updated_at`: 수정 시각
-   - `MyPost`: 자신의 게시물인지 여부
-   - `Liked`: 게시물 좋아요 여부
+   - `postType`: 게시글 유형  
+   - `thumbnailUrl`: 대표 이미지 경로(첫 번쨰 이미지) 
+   - `likeCount`: 좋아요 수  
+   - `commentCount`: 댓글 수  
+   - `createdAt`: 생성 시각  
+   - `updatedAt`: 수정 시각
+   - `myPost`: 자신의 게시물인지 여부
+   - `liked`: 게시물 좋아요 여부
    
 
 
-4. 로그인 사용자라면 각 게시물에 대해 `Liked` 여부를 조회하여 설정합니다.  
+4. 로그인 사용자라면 각 게시물에 대해 `Liked`, `MyPost` 여부를 조회하여 설정합니다.  
    - `postLikeRepository.existsByPostIdAndUserId(postId, userId)`  
-   - 비로그인 사용자는 `Liked = false` 처리
+   - 비로그인 사용자는 `liked = false` `myPost = false` 처리
 
 5. 결과를 리스트 형태로 `Page<PostSummaryDto>`에 담아 응답합니다.  
    - 응답 구조 예시:
@@ -217,11 +216,12 @@ CREATE TABLE comments (
 5. 조회된 게시물 정보를 `PostDto`로 매핑합니다.  
    - `postMapper.toDto(post, userId)`  
    - 반환되는 `PostDto`에는 다음 항목들이 포함됩니다:
-     - 게시글 정보: `id`, `title`, `content`, `emotion`, `post_type`, `created_at`, `updated_at`
+     - 게시글 정보: `id`,  `content`, `emotion`, `post_type`, `created_at`, `updated_at`
      - 이미지 리스트: `image_urls`
      - 작성자 정보: `nickname`, `profile_image_url`
-     - 통계 정보: `like_count`, `comment_count`, `view_count`
-     - 로그인 사용자의 좋아요 여부: `is_liked` (userId가 존재할 경우에만 판단)
+     - 통계 정보: `like_count`, `comment_count`
+     - 로그인 사용자의 좋아요 여부와 본인의 게시물 여부: `liked`,`myPost` (userId가 존재할 경우에만 판단)
+
 
 6. 최종적으로 `PostDto` 객체를 HTTP 200 OK 응답으로 반환합니다.
 
@@ -234,21 +234,18 @@ CREATE TABLE comments (
     {
       "id": 101,
        "userId": 1,
-"username": "냔옹",
-"profile_url":"https://example.com/image.jpg",
-      "title": "화창한 날씨",
-      "content": "기분이 좋아",
-      "transformed_content": "기분이 좋다냥",
+       "username": "냔옹",
+       "profileImageUrl":"https://example.com/image.jpg",
+      "transformedContent": "기분이 좋다냥",
       "emotion": "행복",
-      "post_type": "고양이",
-      "image_url": "https://example.com/image.jpg",
-      "like_count": 23,
-      "comment_count": 5,
-      "view_count": 102,
-      "created_at": "2025-04-15T09:00:00Z",
-      "updated_at": "2025-04-15T11:00:00Z",
+      "postType": "고양이",
+      "imageUrls": "https://example.com/image.jpg",
+      "likeCount": 23,
+      "commentCount": 5,
+      "createdAt": "2025-04-15T09:00:00Z",
+      "updatedAt": "2025-04-15T11:00:00Z",
       "liked": "true",
-      "MyPost": "true"
+      "myPost": "true"
 }
 ```
 ##### 실패 (500)
@@ -437,17 +434,15 @@ CREATE TABLE comments (
 ```json
 {
   "content": "기분이 좋아",
-  "emotion": "행복",
-  "post_type": "고양이",
-  "image_url": "https://example.com/image.jpg"
+  "emotion": "happy",
+  "images": "https://example.com/image.jpg"
 }
 ```
 
 #### 처리로직
 1. 클라이언트로부터 다음 파라미터를 `multipart/form-data` 형식으로 수신합니다.
    - `content` (String): 원본 본문 내용
-   - `emotion` (String): 감정 태그 (예: "기쁨", "슬픔" 등)
-   - `post_type` (String): 게시글 분류 (예: "일상", "정보")
+   - `emotion` (String): 감정 태그 (예: "sad", "happy" 등)
    - `images` (List<MultipartFile>, optional): 업로드할 이미지들
 
 2. `HttpServletRequest`의 Authorization 헤더에서 JWT를 추출하고, 사용자 ID를 파싱합니다.
@@ -486,7 +481,8 @@ CREATE TABLE comments (
 {
   
   {"statusCode": "200",
-"data": {"post_id": 1}
+"data": {"post_id": 1},
+"message": "게시글이 성공적으로 생성되었습니다."
 }
 
 }
@@ -494,7 +490,8 @@ CREATE TABLE comments (
 ##### 실패 (401)
 ```json
   {"statusCode": "401",
-  "data": null}
+  "data": null,
+"message":Authentication failed: JWT signature does not match locally computed signature. JWT validity cannot be asserted and should not be trusted.}
 
 ```
 ##### 실패 (500)
@@ -679,18 +676,20 @@ CREATE TABLE comments (
 6. 사용자 ID에 해당하는 사용자가 존재하는지 검증합니다.  
    - `userRepository.findById(userId)`  
    - 없으면 `IllegalArgumentException("User not found with id: " + userId)` 예외 발생
+7. AI 변환 서비스(`aiContentClient`)를 호출하여  내용이 말투 변환된 `content` 생성
+   - `aiContentClient.transformContent(content, emotion, postType)`
 
-7. `Comment` 엔티티를 생성합니다.  
+8. `Comment` 엔티티를 생성합니다.  
    - 필드 구성:
      - `post`: 게시글 엔티티
      - `user`: 작성자 유저 엔티티
      - `content`: 댓글 본문
      - `createdAt`: 현재 시간 (`LocalDateTime.now()`)
 
-8. 생성된 댓글을 데이터베이스에 저장합니다.  
+9. 생성된 댓글을 데이터베이스에 저장합니다.  
    - `commentRepository.save(comment)`
 
-9. 클라이언트에게 HTTP 200 OK 응답을 반환합니다.  
+10. 클라이언트에게 HTTP 200 OK 응답을 반환합니다.  
 
 #### 응답 예시
 ##### 성공 (200)
