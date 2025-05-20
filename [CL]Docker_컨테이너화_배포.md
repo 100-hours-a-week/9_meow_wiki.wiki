@@ -315,7 +315,8 @@ sequenceDiagram
   Mon-->>ProdCI: 실패 시 롤백 트리거
 ```
 ## 3. 클라우드 구조 다이어그램
-<img width="859" alt="image" src="https://github.com/user-attachments/assets/be879c3f-1902-465f-a358-308f14b10b93" />
+<img width="848" alt="image" src="https://github.com/user-attachments/assets/fcc88590-3a49-44a5-b8da-afe0d8aeb891" />
+
 
 
 
