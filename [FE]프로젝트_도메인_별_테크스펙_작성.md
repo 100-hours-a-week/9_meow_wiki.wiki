@@ -6,3 +6,5 @@
 - [회원 정보 도메인 테크스펙](https://github.com/100-hours-a-week/9_meow_wiki/wiki/%5BFE%5D%ED%9A%8C%EC%9B%90_%EC%A0%95%EB%B3%B4_%EB%8F%84%EB%A9%94%EC%9D%B8_%ED%85%8C%ED%81%AC%EC%8A%A4%ED%8E%99)
 
 - [커뮤니티 도메인 테크스펙](https://github.com/100-hours-a-week/9_meow_wiki/wiki/%5BFE%5D%EC%BB%A4%EB%AE%A4%EB%8B%88%ED%8B%B0_%EB%8F%84%EB%A9%94%EC%9D%B8_%ED%85%8C%ED%81%AC%EC%8A%A4%ED%8E%99)
+
+- [이벤트 도메인 테크스펙](https://github.com/100-hours-a-week/9_meow_wiki/wiki/%5BFE%5D%EC%9D%B4%EB%B2%A4%ED%8A%B8_%EB%8F%84%EB%A9%94%EC%9D%B8_%ED%85%8C%ED%81%AC%EC%8A%A4%ED%8E%99)
