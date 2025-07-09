@@ -328,25 +328,40 @@ GET /posts?page=0&size=10
 ```json
 {
   "message": "get_posts_success",
-  "data": [
-    {
-      "id": 101,
-      "userId": 1,
-      "username": "냔옹",
-      "profile_url": "https://example.com/image.jpg",
-      "title": "화창한 날씨",
-      "transformed_content": "기분이 좋다냥",
-      "emotion": "행복",
-      "post_type": "고양이",
-      "image_url": "https://example.com/image.jpg",
-      "like_count": 23,
-      "comment_count": 5,
-      "view_count": 102,
-      "is_liked": true,
-      "created_at": "2025-04-15T09:00:00Z",
-      "updated_at": "2025-04-15T11:00:00Z"
-    }
-  ]
+  "data": {
+    "content": [
+      {
+        "id": 165,
+        "userId": 1,
+        "nickname": "MeowUser",
+        "profileImageUrl": "http://example.com/profile.jpg",
+        "transformedContent": "냐하! 내 게시글에 좋아요 눌렀는지 확인하는 용도냥! ❤️ 다들 좋아요 눌러줬으면 좋겠다옹! ✨/ᐠ ˊᗜˋマ 🐾",
+        "emotion": "happy",
+        "postType": "cat",
+        "thumbnailUrl": null,
+        "commentCount": 0,
+        "likeCount": 1,
+        "createdAt": "2025-05-09 11:04:04",
+        "updatedAt": "2025-05-09 11:04:04",
+        "liked": true
+      }
+    ],
+    "currentPage": 0,
+    "totalPages": 17,
+    "totalElements": 162,
+    "pageSize": 10,
+    "last": false
+  }
+}
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "message": "internal_server_error",
+  "data": null
 }
 ```
 
@@ -355,10 +370,10 @@ GET /posts?page=0&size=10
 ### 💡 목적 및 설계 근거
 
 - **목적**:  
-  이 API는 모든 게시물을 조회하는 기능을 제공합니다. 사용자는 최신 게시글을 타임라인처럼 확인할 수 있으며, 커뮤니티 전체의 흐름을 쉽게 파악할 수 있습니다.
+  사용자가 전체 게시물을 시간순으로 탐색할 수 있도록 하여 관심 있는 콘텐츠를 자유롭게 탐색할 수 있게 합니다.
 
 - **설계 근거**:  
-  GET 메서드를 통해 서버로부터 데이터를 조회하며, 무한 스크롤 UI에 대응하기 위해 `page` 기반 페이징 방식을 채택했습니다. 클라이언트는 처음 요청 시 `page=0`부터 시작하여, 이후 스크롤 시점마다 page 값을 증가시키며 데이터를 추가로 요청합니다. 콘텐츠 미리보기를 위해 `content`는 100자까지만 반환되며, 각 게시물에는 id, user 정보, 제목, 감정, 좋아요 수, 댓글 수, 조회 수, 생성일시 등이 포함됩니다.
+  모든 게시물을 조회하되, 성능을 고려하여 `page`와 `size`를 통한 **페이지네이션 방식**을 적용하였습니다. 프론트엔드는 무한 스크롤 또는 페이지네이션 UI로 구현할 수 있으며, 게시물 요약 정보만 제공하여 응답 성능을 높였습니다.
 
 ---
 
@@ -366,14 +381,14 @@ GET /posts?page=0&size=10
 
 ### ✅ 요청 메서드 및 URL
 ```
-GET /posts?post_type={post_type}&page={page}&size=10
+GET /posts?postType={postType}&page={page}&size=10
 ```
 
 ---
 
 ### 📥 요청 예시 (쿼리 파라미터)
 ```http
-GET /posts?post_type=고양이&page=0&size=10
+GET /posts?postType=cat&page=0&size=10
 ```
 
 ---
@@ -382,27 +397,52 @@ GET /posts?post_type=고양이&page=0&size=10
 ```json
 {
   "message": "get_posts_success",
-  "data": [
-    {
-      "id": 101,
-      "userId": 1,
-      "username": "냔옹",
-      "profile_url": "https://example.com/image.jpg",
-      "title": "화창한 날씨",
-      "transformed_content": "기분이 좋다냥",
-      "emotion": "행복",
-      "post_type": "고양이",
-      "image_url": "https://example.com/image.jpg",
-      "like_count": 23,
-      "comment_count": 5,
-      "view_count": 102,
-      "is_liked": true,
-      "created_at": "2025-04-15T09:00:00Z",
-      "updated_at": "2025-04-15T11:00:00Z"
-    }
-  ]
+  "data": {
+    "content": [
+      {
+        "id": 165,
+        "userId": 1,
+        "nickname": "MeowUser",
+        "profileImageUrl": "http://example.com/profile.jpg",
+        "transformedContent": "냐하! 내 게시글에 좋아요 눌렀는지 확인하는 용도냥! ❤️ 다들 좋아요 눌러줬으면 좋겠다옹! ✨/ᐠ ˊᗜˋマ 🐾",
+        "emotion": "happy",
+        "postType": "cat",
+        "thumbnailUrl": null,
+        "commentCount": 0,
+        "likeCount": 1,
+        "createdAt": "2025-05-09 11:04:04",
+        "updatedAt": "2025-05-09 11:04:04",
+        "liked": true
+      }
+    ],
+    "currentPage": 0,
+    "totalPages": 17,
+    "totalElements": 162,
+    "pageSize": 10,
+    "last": false
+  }
 }
 ```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  사용자가 고양이, 강아지 등 특정 동물 유형의 게시물만 필터링하여 탐색할 수 있도록 합니다.
+
+- **설계 근거**:  
+  `postType` 쿼리 파라미터를 통해 원하는 동물 유형만 조회할 수 있도록 하여 **개인화된 탐색 경험**을 제공합니다. 전체 조회와 동일하게 `page`, `size` 기반의 페이징 로직을 사용하여 클라이언트에서 무한 스크롤 구현이 용이합니다.
 
 ---
 
@@ -425,9 +465,9 @@ GET /posts/{post_id}
 
 ---
 
-### 📥 요청 예시
+### 📥 요청 예시 (경로 변수)
 ```http
-GET /posts/101
+GET /posts/165
 ```
 
 ---
@@ -435,25 +475,32 @@ GET /posts/101
 ### 📤 응답 예시 (200 OK)
 ```json
 {
-  "message": "get_posts_success",
+  "message": "get_post_detail_success",
   "data": {
-    "id": 101,
+    "id": 165,
     "userId": 1,
-    "username": "냔옹",
-    "profile_url": "https://example.com/image.jpg",
-    "title": "화창한 날씨",
-    "content": "기분이 좋아",
-    "transformed_content": "기분이 좋다냥",
-    "emotion": "행복",
-    "post_type": "고양이",
-    "image_url": "https://example.com/image.jpg",
-    "like_count": 23,
-    "comment_count": 5,
-    "view_count": 102,
-    "is_liked": true,
-    "created_at": "2025-04-15T09:00:00Z",
-    "updated_at": "2025-04-15T11:00:00Z"
+    "nickname": "MeowUser",
+    "profileImageUrl": "http://example.com/profile.jpg",
+    "transformedContent": "냐하! 내 게시글에 좋아요 눌렀는지 확인하는 용도냥! ❤️ 다들 좋아요 눌러줬으면 좋겠다옹! ✨/ᐠ ˊᗜˋマ 🐾",
+    "emotion": "happy",
+    "postType": "cat",
+    "thumbnailUrl": null,
+    "commentCount": 0,
+    "likeCount": 1,
+    "createdAt": "2025-05-09 11:04:04",
+    "updatedAt": "2025-05-09 11:04:04",
+    "liked": true
   }
+}
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "message": "internal_server_error",
+  "data": null
 }
 ```
 
@@ -462,11 +509,10 @@ GET /posts/101
 ### 💡 목적 및 설계 근거
 
 - **목적**:  
-  사용자가 특정 게시물의 세부 내용을 확인할 수 있도록 상세 정보를 제공합니다. 커뮤니티에서 관심 있는 게시물에 대한 이해를 돕고, 이후 댓글 작성, 좋아요 등의 인터랙션으로 이어지게 합니다.
+  사용자가 특정 게시물의 상세 정보를 조회하여, 게시물 내용을 더 깊이 이해하거나 공유 및 상호작용할 수 있도록 합니다. (※ 댓글은 제외)
 
 - **설계 근거**:  
-  이 API는 특정 게시물의 상세 정보를 조회하는 기능을 제공합니다. 사용자가 선택한 게시물의 상세 내용을 보기 위해 필요한 모든 정보를 제공합니다.post_id는 게시물의 고유 식별자로, URI 경로에서 변수로 사용되어 해당 게시물의 세부 정보를 조회하는 데 사용됩니다.게시물의 상세 정보에는 게시물 ID, 제목, 내용, 작성자 정보(userId), 감정(emotion), 동물 타입(post_type), 좋아요 수, 댓글 수, 조회 수, 작성/수정 일시 등의 정보가 포함되어야 합니다. 이때 게시물 내용인 content는 미리보기로 
-보여지므로 100자만 불러오도록 설계하였습니다.
+  게시물 미리보기 목록에서 특정 게시물을 클릭하면 상세 정보를 바로 요청할 수 있도록 RESTful한 URL 설계를 따릅니다. 댓글은 별도의 API에서 조회하도록 하여 응답 페이로드의 무게를 줄였습니다.
 
 
 ---
@@ -480,9 +526,9 @@ GET /posts/{post_id}/comments?page={page}&size=20
 
 ---
 
-### 📥 요청 예시
+### 📥 요청 예시 (경로 + 쿼리 파라미터)
 ```http
-GET /posts/101/comments?page=0&size=20
+GET /posts/165/comments?page=0&size=20
 ```
 
 ---
@@ -490,15 +536,35 @@ GET /posts/101/comments?page=0&size=20
 ### 📤 응답 예시 (200 OK)
 ```json
 {
-  "message": "get_comments_success",
-  "data": [
-    {
-      "id": 101,
-      "username": "냔옹",
-      "profile_url": "https://example.com/image.jpg",
-      "content": "기분이 좋아"
-    }
-  ]
+  "message": "get_post_comments_success",
+  "data": {
+    "content": [
+      {
+        "id": 16,
+        "userId": 1,
+        "nickname": "MeowUser",
+        "profileImageUrl": "http://example.com/profile.jpg",
+        "transformedContent": "냐하! 내 게시글에 좋아요 눌렀는지 확인하는 용도냥! ❤️ 다들 좋아요 눌러줬으면 좋겠다옹! ✨/ᐠ ˊᗜˋマ 🐾",
+        "postType": "cat",
+        "createdAt": "2025-05-09 11:04:04"
+      }
+    ],
+    "currentPage": 0,
+    "totalPages": 17,
+    "totalElements": 162,
+    "pageSize": 20,
+    "last": false
+  }
+}
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "message": "internal_server_error",
+  "data": null
 }
 ```
 
@@ -507,69 +573,14 @@ GET /posts/101/comments?page=0&size=20
 ### 💡 목적 및 설계 근거
 
 - **목적**:  
-  특정 게시물에 작성된 댓글들을 조회하는 기능을 제공합니다. 댓글을 통해 사용자 간의 의견 교류를 활성화하고, 커뮤니티 참여도를 높입니다.
+  사용자가 특정 게시물에 작성된 댓글 목록을 확인할 수 있도록 하여, 게시물에 대한 소통과 피드백을 유도합니다.
 
 - **설계 근거**:  
-  페이징 파라미터(`page`, `size`)를 통해 한 번에 많은 댓글을 불러오지 않고 점진적으로 로딩할 수 있어 클라이언트와 서버 리소스를 절약합니다. 무한 스크롤 방식의 UX에도 적합한 구조입니다.
+  `/posts/{post_id}/comments` 형태로 RESTful하게 설계하여 특정 게시물의 댓글만 조회할 수 있도록 하였고, `page`, `size` 기반 페이징을 통해 댓글 수가 많아도 성능 문제 없이 조회가 가능합니다.
 
 ---
 
-## 5. 팔로우한 사용자의 게시글 조회
-
-### ✅ 요청 메서드 및 URL
-```
-GET /posts/following?page={page}&size=10
-```
-
----
-
-### 📥 요청 예시
-```http
-GET /posts/following?page=0&size=10
-```
-
----
-
-### 📤 응답 예시 (200 OK)
-```json
-{
-  "message": "get_posts_success",
-  "data": [
-    {
-      "id": 101,
-      "userId": 1,
-      "username": "냔옹",
-      "profile_url": "https://example.com/image.jpg",
-      "title": "화창한 날씨",
-      "content": "기분이 좋아",
-      "fixed_content": "기분이 좋다냥",
-      "emotion": "행복",
-      "post_type": "고양이",
-      "image_url": "https://example.com/image.jpg",
-      "like_count": 23,
-      "comment_count": 5,
-      "view_count": 102,
-      "is_liked": true,
-      "created_at": "2025-04-15T09:00:00Z",
-      "updated_at": "2025-04-15T11:00:00Z"
-    }
-  ]
-}
-```
-
----
-
-### 💡 목적 및 설계 근거
-
-- **목적**:  
-  로그인한 사용자가 팔로우한 사용자들의 게시글만 필터링해서 보여주는 기능입니다. 사용자의 관심 기반으로 콘텐츠를 선별하여 더 개인화된 피드를 제공합니다.
-
-- **설계 근거**:  
-  토큰 인증을 통해 현재 로그인한 사용자를 식별하고, 해당 사용자의 팔로우 목록을 기준으로 게시글을 필터링합니다. 페이징 처리로 목록을 효율적으로 불러옵니다.
-
----
-
-## 6. 게시물 작성
+## 5. 게시글 작성
 
 ### ✅ 요청 메서드 및 URL
 ```
@@ -578,14 +589,12 @@ POST /posts
 
 ---
 
-### 📥 요청 예시
+### 📥 요청 예시 (Request Body)
 ```json
 {
-  "title": "화창한 날씨",
   "content": "기분이 좋아",
-  "emotion": "행복",
-  "post_type": "고양이",
-  "image_url": "https://example.com/image.jpg"
+  "emotion": "happy",
+  "imageUrls": []
 }
 ```
 
@@ -603,18 +612,39 @@ POST /posts
 
 ---
 
+### ❌ 응답 예시 (401 Unauthorized)
+```json
+{
+  "statusCode": 401,
+  "message": "unauthorized",
+  "data": null
+}
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
 ### 💡 목적 및 설계 근거
 
 - **목적**:  
-  사용자가 새로운 게시물을 작성할 수 있도록 하는 기능입니다. 글 작성 후 다른 사용자의 피드에 게시되며, 감정 표현과 이미지 포함 등 다양한 방식으로 자신을 표현할 수 있습니다.
+  사용자가 새로운 게시물을 작성할 수 있도록 하여, 감정 표현과 이미지 첨부가 가능한 풍부한 콘텐츠를 생성할 수 있게 합니다.
 
 - **설계 근거**:  
-  필수 필드와 선택 필드를 명확히 구분하여 유연한 데이터 입력을 허용합니다. 사용자 인증을 기반으로 하여 보안성과 개인화된 콘텐츠 제공을 함께 고려했습니다.
+  게시물 작성 시 `emotion`과 `post_type`은 필수 입력값으로 하여 감정 상태와 게시물 유형을 명확히 구분합니다. 이미지 첨부는 선택 사항이며, 감정 타입은 사전에 정의된 값(happy, normal, curious, sad, grumpy, angry) 중 하나를 사용하도록 하여 통일성을 유지합니다. 인증된 사용자만 작성 가능하도록 401 Unauthorized 응답을 처리합니다.
 
 
 ---
 
-## 7. 게시글 말투 변환 (AI 연동)
+## 6.  게시글 말투 변환 (AI 연동)
 
 ### ✅ 요청 메서드 및 URL
 ```
@@ -644,49 +674,131 @@ POST {AI_SERVER_URL}/generate/post
 }
 ```
 
+
+---
+
+## 7. 게시글 수정
+
+게시물 수정
+
+### ✅ 요청 메서드 및 URL
+```
+PUT /posts/{post_id}
+```
+
+---
+
+### 📥 요청 예시 (Request Body)
+```json
+{
+  "content": "기분이 안 좋아",
+  "emotion": "happy",
+  "imageUrls": []
+}
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "post_id": 1
+}
+```
+
+---
+
+### ❌ 응답 예시 (401 Unauthorized)
+```json
+{
+  "statusCode": 401,
+  "message": "unauthorized",
+  "data": null
+}
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
 ---
 
 ### 💡 목적 및 설계 근거
 
 - **목적**:  
-  사용자가 입력한 게시글 내용을 AI 서버에서 해당 동물의 말투와 감정 상태에 맞게 자동 변환하여, 캐릭터화된 말투로 표현된 콘텐츠를 제공합니다.
+  사용자가 기존 게시물의 내용을 수정할 수 있도록 하여, 게시물 내용 및 감정 상태를 최신화할 수 있게 합니다.
 
 - **설계 근거**:  
-  감정(emotion)과 동물 유형(post_type)을 기반으로 변환된 문장을 통해 몰입도 높은 사용자 경험을 유도합니다. 콘텐츠 캐릭터화로 커뮤니티 특성 강화 및 일관된 사용자 경험을 설계합니다.
+  게시물 수정 시 `content`와 `emotion`은 필수로 받으며, `imageUrls`는 선택적으로 받아 게시물에 첨부된 이미지를 갱신할 수 있도록 설계했습니다. 인증된 사용자만 수정 가능하도록 401 Unauthorized 에러 처리를 포함하였습니다.
 
 ---
 
-## 8. 게시글 수정
+## 8. 게시글 수정 정보 조회
 
-### 요청 메서드 및 URL
+### ✅ 요청 메서드 및 URL
 ```
-PUT /posts/{post_id}
+GET /posts/{postId}/edit
 ```
 
-### 요청 예시
+---
+
+### 📥 요청 예시 (경로 변수)
+```http
+GET /posts/101/edit
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
 ```json
 {
-  "content": "기분이 안 좋아"
+  "id": 101,
+  "username": "냔옹",
+  "profileImageUrl": "http://example.com/profile.jpg",
+  "content": "기분이 좋다",
+  "emotion": "happy",
+  "imageUrls": []
 }
 ```
 
-### 응답 예시 (200 OK)
+---
+
+### ❌ 응답 예시 (401 Unauthorized)
 ```json
 {
-  "message": "post_recreation_success",
-  "data": {
-    "post_id": 1
-  }
+  "statusCode": 401,
+  "message": "unauthorized",
+  "data": null
 }
 ```
 
-### 목적 및 설계 근거
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
 
 - **목적**:  
-  사용자가 작성한 게시글의 내용을 수정하는 기능입니다. 게시물의 고유 특성을 반영한 AI 말투도 함께 관리할 수 있도록 설계되어 있습니다.
+  게시글 수정 화면에서 기존 게시글의 내용을 미리 불러와 사용자가 쉽게 수정할 수 있도록 합니다.
 
 - **설계 근거**:  
-  사용자는 자신의 게시물만 수정할 수 있어야 하므로, JWT 인증 토큰을 통해 사용자 식별 및 권한 검사를 수행합니다.
+  `GET /posts/{postId}/edit` 엔드포인트를 별도로 두어, 게시글 수정 시 필요한 최소한의 정보만 반환하도록 하였습니다. 인증된 사용자만 조회 가능하도록 401 Unauthorized 처리를 포함하였습니다.
+
 
 ---
 
@@ -857,18 +969,17 @@ POST /posts/{post_id}/postlikes
 <details><summary><h2>이벤트 게시물 API</h2></summary>
 
 
-## 1. 이벤트 게시물 역대 이벤트 랭킹 조회 (1~3등만)
-
+## 1. 이벤트 상태 조회 
 ### ✅ 요청 메서드 및 URL
 ```
-GET /event-posts/rankings
+GET /event-weeks/status
 ```
 
 ---
 
-### 📥 요청 예시 (쿼리 파라미터)
+### 📥 요청 예시
 ```http
-GET /event-posts/rankings?type=weekly-banner
+GET /event-weeks/status
 ```
 
 ---
@@ -876,108 +987,18 @@ GET /event-posts/rankings?type=weekly-banner
 ### 📤 응답 예시 (200 OK)
 ```json
 {
-  "message": "success",
-  "data": [
-    {
-      "id": 101,
-      "user_id": 1,
-      "image_url": "https://example.com/image.jpg",
-      "like_count": 152,
-      "rank": 1,
-      "rank_week": 202516,
-      "created_at": "2025-04-08T09:00:00Z"
-    },
-    {
-      "id": 103,
-      "user_id": 2,
-      "image_url": "https://example.com/image2.jpg",
-      "like_count": 147,
-      "rank": 2,
-      "rank_week": 202516,
-      "created_at": "2025-04-07T10:30:00Z"
-    },
-    {
-      "id": 110,
-      "user_id": 4,
-      "image_url": "https://example.com/image3.jpg",
-      "like_count": 130,
-      "rank": 3,
-      "rank_week": 202516,
-      "created_at": "2025-04-06T12:15:00Z"
-    }
-  ]
+  "status": "신청",
+  "time": "2025-06-18T23:59:59",
+  "week": 2
 }
 ```
 
 ---
 
-### 💡 목적 및 설계 근거
-
-- **목적**: 이벤트 페이지에 표시될 지금껏 진행된 모든 주차별 이벤트 게시물 랭킹을 조회하여, 1등부터 3등까지의 정보를 제공합니다. 
-  - `type=weekly-banner`: 지난주 이벤트 Top 3를 보여주며, 메인 페이지 배너로 사용됩니다.
-  - `type=weekly-history`: 전체 주차별 이벤트 Top 3를 보여주며, 이벤트 페이지에서 사용할 수 있습니다.
-
-- **설계 근거**: URL 경로는 일관되게 유지하고, `type` 파라미터로 랭킹 종류를 구분하여 응답을 제공합니다. `weekly-banner`는 지난주 Top 3를, `weekly-history`는 역대 주차별 Top 3를 반환합니다.
-
----
-
-## 2. 이벤트 게시물 생성
-
-### ✅ 요청 메서드 및 URL
-```
-POST /event-posts
-```
-
----
-
-### 📥 요청 예시 (Body)
+### ❌ 응답 예시 (500 Internal Server Error)
 ```json
 {
-  "image_url": "https://example.com/image.jpg"
-}
-```
-
----
-
-### 📤 응답 예시 (200 OK)
-```json
-{
-  "message": "event_post_created",
-  "data": {
-    "event_post_id": 42
-  }
-}
-```
-
----
-
-### 💡 목적 및 설계 근거
-
-- **목적**: 사용자가 이벤트 게시물을 생성할 수 있도록 하며, `image_url`을 필수로 받습니다.
-- **설계 근거**: 이벤트 게시물은 `event-posts` 테이블에 따로 관리되며, 이를 통해 이벤트 참여자만의 게시물 랭킹 및 통계를 집계할 수 있습니다. 인증이 필요하여 JWT 토큰을 통한 사용자 인증을 요구합니다.
-
----
-
-## 3. 이벤트 게시물 좋아요
-
-### ✅ 요청 메서드 및 URL
-```
-POST /event-posts/{event_post_id}/likes
-```
-
----
-
-### 📥 요청 예시 (Body)
-```json
-{}
-```
-
----
-
-### 📤 응답 예시 (200 OK)
-```json
-{
-  "message": "event_posts_likes_success",
+  "message": "internal_server_error",
   "data": null
 }
 ```
@@ -986,23 +1007,26 @@ POST /event-posts/{event_post_id}/likes
 
 ### 💡 목적 및 설계 근거
 
-- **목적**: 이벤트 게시물에 좋아요를 누르기 위한 기능입니다.
-- **설계 근거**: 좋아요를 눌렀을 때 서버 리소스가 변경되므로 POST 방식으로 처리됩니다. 인증된 사용자뿐만 아니라 비회원도 좋아요를 누를 수 있습니다.
+- **목적**:  
+  이벤트의 현재 진행 상태(신청, 투표전, 투표중, 투표마감 후 등)와 관련된 주요 시간 정보를 제공하여, 클라이언트가 적절한 UI를 구성할 수 있도록 합니다.
+
+- **설계 근거**:  
+  상태별로 `status`와 해당 상태의 종료 또는 시작 시점을 나타내는 `time`을 함께 반환하여, 프론트엔드에서 남은 시간 표시나 상태별 분기 처리를 쉽게 할 수 있도록 설계하였습니다.
+
 
 ---
 
-## 4. 주차별 이벤트 게시물 조회
-
+## 2. 이벤트 주제 조회
 ### ✅ 요청 메서드 및 URL
 ```
-GET /event-posts?rank_week={rank_week}
+GET /event-weeks/topic/{week}
 ```
 
 ---
 
-### 📥 요청 예시 (쿼리 파라미터)
+### 📥 요청 예시 (경로 변수)
 ```http
-GET /event-posts?rank_week=202516
+GET /event-weeks/topic/2
 ```
 
 ---
@@ -1010,37 +1034,17 @@ GET /event-posts?rank_week=202516
 ### 📤 응답 예시 (200 OK)
 ```json
 {
-  "message": "success",
-  "data": {
-    "page": 1,
-    "size": 10,
-    "event_posts": [
-      {
-        "id": 42,
-        "user_id": 1,
-        "rank": 1,
-        "image_url": "https://example.com/image1.jpg",
-        "like_count": 150,
-        "created_at": "2025-04-17T10:32:00Z"
-      },
-      {
-        "id": 43,
-        "user_id": 2,
-        "rank": 2,
-        "image_url": "https://example.com/image2.jpg",
-        "like_count": 120,
-        "created_at": "2025-04-16T12:15:00Z"
-      },
-      {
-        "id": 44,
-        "user_id": 3,
-        "rank": 3,
-        "image_url": "https://example.com/image3.jpg",
-        "like_count": 100,
-        "created_at": "2025-04-15T14:20:00Z"
-      }
-    ]
-  }
+  "topic": "   "
+}
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "message": "internal_server_error",
+  "data": null
 }
 ```
 
@@ -1048,23 +1052,89 @@ GET /event-posts?rank_week=202516
 
 ### 💡 목적 및 설계 근거
 
-- **목적**: 주차별로 이벤트 게시물 랭킹을 조회하여 사용자가 과거 이벤트 히스토리를 확인할 수 있도록 합니다.
-- **설계 근거**: `rank_week` 파라미터를 사용하여 특정 주차의 이벤트 게시물을 랭킹 순으로 조회하며, `page`와 `size` 파라미터로 무한 스크롤을 지원합니다.
+- **목적**:  
+  특정 주차 이벤트의 주제를 조회하여, 사용자에게 이벤트 내용을 안내하거나 참여를 유도합니다.
+
+- **설계 근거**:  
+  주차별 이벤트 주제를 RESTful하게 조회할 수 있도록 경로 변수 `{week}`를 활용하였고, 단순 문자열 형태로 주제를 반환하여 프론트엔드에서 텍스트 표시가 용이하도록 설계하였습니다.
+
 
 ---
 
-## 5. 현재 진행중인 이벤트 게시물 조회
+## 3. 이벤트 게시물 역대 이벤트랭킹 조회 (1~3등만)
 
 ### ✅ 요청 메서드 및 URL
 ```
-GET /event-posts?page=1&size=9
+GET /event-posts/rankings
 ```
 
 ---
 
-### 📥 요청 예시 (쿼리 파라미터)
+### 📥 요청 예시
 ```http
-GET /event-posts?page=1&size=9
+GET /event-posts/rankings
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+[
+  {
+    "week": 1,
+    "topic": "동물의 극대노 모먼트",
+    "endAt": "2025-06-19T14:00:00",
+    "imageUrl": [
+      "https://ds36vr51hmfa7.cloudfront.net/eba0125c-b9ae-4b22-9302-80c02ceabd2d.jpeg",
+      "https://ds36vr51hmfa7.cloudfront.net/2cb815bd-a772-4f5d-8821-0360d27cc782.jpg",
+      "https://ds36vr51hmfa7.cloudfront.net/ad6b91e7-23db-4db9-836b-dba5bec8317f.png"
+    ]
+  },
+  {
+    "week": 2,
+    "topic": "2주차 주제",
+    "endAt": "2025-06-24T13:49:59",
+    "imageUrl": [
+      "https://ds36vr51hmfa7.cloudfront.net/ad6b91e7-23db-4db9-836b-dba5bec8317f.png"
+    ]
+  }
+]
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  지금까지 진행된 모든 주차별 이벤트 게시물 중 1~3등 랭킹만 조회하여 이벤트 페이지에 노출, 사용자 관심과 참여도를 높입니다.
+
+- **설계 근거**:  
+  이벤트 게시물 랭킹을 한눈에 보여주기 위해 주차별로 상위 3개 게시물의 이미지 URL과 관련 정보를 배열 형태로 반환합니다. 단순 배열 형식을 사용하여 프론트엔드에서 자유롭게 순서대로 표시할 수 있도록 설계했습니다.
+
+---
+
+## 4. 이벤트 게시물 작성 여부 
+### ✅ 요청 메서드 및 URL
+```
+GET /event-posts/applied
+```
+
+---
+
+### 📥 요청 예시
+```http
+GET /event-posts/applied
 ```
 
 ---
@@ -1072,34 +1142,35 @@ GET /event-posts?page=1&size=9
 ### 📤 응답 예시 (200 OK)
 ```json
 {
-  "message": "success",
-  "data": {
-    "page": 1,
-    "size": 10,
-    "event_posts": [
-      {
-        "id": 42,
-        "user_id": 1,
-        "image_url": "https://example.com/image1.jpg",
-        "like_count": 150,
-        "created_at": "2025-04-17T10:32:00Z"
-      },
-      {
-        "id": 43,
-        "user_id": 2,
-        "image_url": "https://example.com/image2.jpg",
-        "like_count": 120,
-        "created_at": "2025-04-16T12:15:00Z"
-      },
-      {
-        "id": 44,
-        "user_id": 3,
-        "image_url": "https://example.com/image3.jpg",
-        "like_count": 100,
-        "created_at": "2025-04-15T14:20:00Z"
-      }
-    ]
-  }
+  "hasApplied": true
+}
+```
+또는
+```json
+{
+  "hasApplied": false
+}
+```
+
+---
+
+### ❌ 응답 예시 (401 Unauthorized)
+```json
+{
+  "statusCode": 401,
+  "message": "Authentication failed: JWT expired at 2025-05-27T05:30:33Z.",
+  "data": null
+}
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
 }
 ```
 
@@ -1107,8 +1178,442 @@ GET /event-posts?page=1&size=9
 
 ### 💡 목적 및 설계 근거
 
-- **목적**: 현재 진행 중인 이벤트 게시물을 조회하여 실시간으로 이벤트 참여 작품을 확인할 수 있도록 합니다.
-- **설계 근거**: 현재 주차의 게시물만 조회하기 위해 `rank_week` 파라미터 없이 호출되며, 시스템 내부적으로 현재 날짜를 기준으로 필터링됩니다.
+- **목적**:  
+  사용자가 현재 이벤트에 참여(게시글 작성)했는지 여부를 빠르게 확인하여, 중복 참여 방지 및 UI 제어에 활용합니다.
+
+- **설계 근거**:  
+  인증된 사용자만 조회 가능하며, 단순 boolean 값(`hasApplied`)으로 응답해 프론트엔드가 쉽게 참여 여부를 판단하고 적절한 UI 피드백을 줄 수 있도록 설계했습니다.
+
+---
+
+## 5. 이벤트 게시물 생성
+### ✅ 요청 메서드 및 URL
+```
+POST /event-posts
+```
+
+---
+
+### 📥 요청 예시 (Request Body)
+```json
+{
+  "imageUrl": "https://example.com/image.jpg"
+}
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "이벤트 게시물이 성공적으로 등록되었습니다.",
+  "postId": 4
+}
+```
+
+---
+
+### ❌ 응답 예시 (401 Unauthorized)
+```json
+{
+  "statusCode": 401,
+  "message": "Authentication failed: JWT expired at 2025-05-27T05:30:33Z.",
+  "data": null
+}
+```
+
+---
+
+### ❌ 응답 예시 (403 Forbidden)
+```json
+{
+  "statusCode": 403,
+  "message": "event_post_limit_exceeded",
+  "data": null
+}
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  사용자가 이벤트 참여를 위해 이벤트 게시물을 작성할 수 있도록 하여, 이벤트 콘텐츠를 활성화합니다.
+
+- **설계 근거**:  
+  `imageUrl`은 필수 값으로 지정해 이벤트 게시물의 핵심 콘텐츠를 보장하며, 인증된 사용자만 작성 가능하도록 401 에러를 처리합니다. 또한, 이벤트 게시물 작성 제한을 초과할 경우 403 Forbidden 에러로 명확히 안내합니다.
+---
+
+## 6. 이벤트 게시물 좋아요
+### ✅ 요청 메서드 및 URL
+```
+POST /event-posts/{eventPostId}/likes
+```
+
+---
+
+### 📥 요청 예시 (경로 변수)
+```http
+POST /event-posts/4/likes
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "message": "like_success"
+}
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+### ❌ 응답 예시 (429 Too Many Requests)
+```json
+{
+  "statusCode": 429,
+  "message": "Too many Requests",
+  "data": null
+}
+```
+
+---
+
+### ❌ 응답 예시 (503 Service Unavailable)
+```json
+{
+  "statusCode": 503,
+  "message": "Service Unavailable",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  사용자가 마음에 드는 이벤트 게시물에 좋아요를 눌러 상호작용할 수 있게 하며, 투표 기반 순위에 영향을 줄 수 있도록 합니다.
+
+- **설계 근거**:  
+  Redis 등 캐시 기반 저장소를 활용하여 높은 트래픽 상황에서도 빠르게 좋아요 처리를 할 수 있도록 하며, 요청 과다 시 429 응답, 서비스 장애 시 503 응답을 통해 클라이언트가 적절히 대응할 수 있도록 설계하였습니다.
+---
+
+## 7. 주차별 이벤트 게시물 조회
+### ✅ 요청 메서드 및 URL
+```
+GET /event-posts/{rankWeek}
+```
+
+---
+
+### 📥 요청 예시 (경로 변수)
+```http
+GET /event-posts/2
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+[
+  {
+    "postId": 2,
+    "imageUrl": "https://ds36vr51hmfa7.cloudfront.net/eba0125c-b9ae-4b22-9302-80c02ceabd2d.jpeg",
+    "nickname": "수정된냥냥이",
+    "animalType": "cat",
+    "profileImageUrl": null,
+    "userId": 16,
+    "likeCount": 71
+  },
+  {
+    "postId": 3,
+    "imageUrl": "https://ds36vr51hmfa7.cloudfront.net/ad6b91e7-23db-4db9-836b-dba5bec8317f.png",
+    "nickname": "수정된냥냥이",
+    "animalType": "cat",
+    "profileImageUrl": null,
+    "userId": 16,
+    "likeCount": 41
+  },
+  {
+    "postId": 1,
+    "imageUrl": "https://ds36vr51hmfa7.cloudfront.net/ad6b91e7-23db-4db9-836b-dba5bec8317f.png",
+    "nickname": "수정된냥냥이",
+    "animalType": "cat",
+    "profileImageUrl": null,
+    "userId": 16,
+    "likeCount": 28
+  },
+  {
+    "postId": 5,
+    "imageUrl": "https://ds36vr51hmfa7.cloudfront.net/2cb815bd-a772-4f5d-8821-0360d27cc782.jpg",
+    "nickname": "냥졔씨",
+    "animalType": "cat",
+    "profileImageUrl": "https://ds36vr51hmfa7.cloudfront.net/85bffc3d-bfd4-463a-8605-152b91944172.jpeg",
+    "userId": 22,
+    "likeCount": 5
+  },
+  {
+    "postId": 4,
+    "imageUrl": "https://ds36vr51hmfa7.cloudfront.net/eba0125c-b9ae-4b22-9302-80c02ceabd2d.jpeg",
+    "nickname": "수정된냥냥이",
+    "animalType": "cat",
+    "profileImageUrl": null,
+    "userId": 16,
+    "likeCount": 0
+  }
+]
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  지난 이벤트 주차별로 등록된 게시물을 랭킹 순으로 조회하여, 사용자가 이전 이벤트 결과를 확인할 수 있도록 합니다.
+
+- **설계 근거**:  
+  `rankWeek`를 경로 변수로 받아 해당 주차의 이벤트 데이터를 조회하며, 정렬된 게시물 목록을 배열로 응답합니다. 이미지 URL, 닉네임, 좋아요 수 등의 정보를 포함하여 랭킹 UI에 활용할 수 있도록 설계했습니다.
+
+---
+
+## 8. 현재 진행중인 이벤트 게시물 조회
+### ✅ 요청 메서드 및 URL
+```
+GET /event-posts/all
+```
+
+---
+
+### 📥 요청 예시
+```http
+GET /event-posts/all
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+[
+  {
+    "imageUrl": "https://ds36vr51hmfa7.cloudfront.net/2cb815bd-a772-4f5d-8821-0360d27cc782.jpg",
+    "nickname": "냥졔씨",
+    "animalType": "cat",
+    "likeCount": 5,
+    "postId": 5,
+    "profileImageUrl": "https://ds36vr51hmfa7.cloudfront.net/85bffc3d-bfd4-463a-8605-152b91944172.jpeg",
+    "userId": 22
+  },
+  {
+    "imageUrl": "https://ds36vr51hmfa7.cloudfront.net/eba0125c-b9ae-4b22-9302-80c02ceabd2d.jpeg",
+    "nickname": "수정된냥냥이",
+    "animalType": "cat",
+    "likeCount": 0,
+    "postId": 4,
+    "profileImageUrl": null,
+    "userId": 16
+  }
+]
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  현재 투표가 진행 중인 이벤트의 게시물들을 클라이언트에 제공하여 실시간 순위 확인 및 사용자 참여를 유도합니다.
+
+- **설계 근거**:  
+  Redis 캐시를 활용하여 성능을 최적화하고, 이미지 URL·닉네임·좋아요 수 등의 핵심 정보를 포함하여 클라이언트에서 실시간 이벤트 랭킹 UI에 바로 활용할 수 있도록 구성했습니다.
+---
+
+## 9. SSE 상단표시 정보 조회(Top 3 실시간 랭킹)
+### ✅ 요청 메서드 및 URL
+```
+GET /event-posts/sse/top3
+```
+
+---
+
+### 📥 요청 예시
+```http
+GET /event-posts/sse/top3
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```http
+event: top3-update
+data: [
+  {"postId": 4, "ranking": 1, "likeCount": 12},
+  {"postId": 2, "ranking": 2, "likeCount": 9},
+  {"postId": 7, "ranking": 3, "likeCount": 7}
+]
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  이벤트 투표 페이지 상단에 실시간으로 1~3위 게시물을 표시하여 사용자에게 투표 현황을 즉시 보여주고 흥미를 유도합니다.
+
+- **설계 근거**:  
+  SSE(Server-Sent Events)를 사용해 `event: top3-update` 형식으로 실시간 데이터 전송을 구현하였고, 각 게시물의 `postId`, 현재 `ranking`, `likeCount`만 간결하게 전달하여 클라이언트의 상단 랭킹 UI에 최적화하였습니다.
+
+---
+
+## 10. SSE 하단 표시 (좋아요 수 실시간 요약)
+### ✅ 요청 메서드 및 URL
+```
+GET /event-posts/sse/summary
+```
+
+---
+
+### 📥 요청 예시
+```http
+GET /event-posts/sse/summary
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```http
+event: like-update
+data: [
+  {"postId": 4, "likeCount": 12},
+  {"postId": 2, "likeCount": 9},
+  {"postId": 7, "likeCount": 7},
+  {"postId": 11, "likeCount": 2}
+]
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  이벤트 투표 페이지 하단에 모든 게시물의 좋아요 수를 실시간으로 표시하여 사용자에게 전체 투표 현황을 보여주고, 투표 참여를 유도합니다.
+
+- **설계 근거**:  
+  `event: like-update` 이름의 SSE 이벤트로 전체 게시물의 `postId`와 `likeCount` 정보를 주기적으로 전송하여, 클라이언트에서 실시간 그래프나 목록 형태로 출력할 수 있도록 구성했습니다.
+
+---
+
+## 11. 최근 이벤트 게시물 3개 조회
+### ✅ 요청 메서드 및 URL
+```
+GET /event-posts/recent-images
+```
+
+---
+
+### 📥 요청 예시
+```http
+GET /event-posts/recent-images
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+[
+  "https://ds36vr51hmfa7.cloudfront.net/23972423-82e0-40f5-8793-5395f33484b0.jpeg",
+  "https://ds36vr51hmfa7.cloudfront.net/f7168b27-ed1b-4368-8339-6ed5e940ff4f.png",
+  "https://ds36vr51hmfa7.cloudfront.net/ef9caee9-716e-4c14-90dc-93456ac15df8.jpg"
+]
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  이번 주차 이벤트 게시물 중 최근 업로드된 3개의 이미지를 최신순으로 보여주어 사용자 주목도와 참여 유도.
+
+- **설계 근거**:  
+  프론트엔드에서 투표 UI 상단 혹은 갤러리 등에 활용할 수 있도록, 단순한 이미지 URL 배열로 최신 3건만 전달. 실시간성이 요구되지 않기 때문에 정기적인 조회로 충분함.
+
+
 </details>
 
 <details><summary><h2>마이페이지 API</h2></summary>
