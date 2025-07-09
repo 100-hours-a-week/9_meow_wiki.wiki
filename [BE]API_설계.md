@@ -1616,313 +1616,570 @@ GET /event-posts/recent-images
 
 </details>
 
-<details><summary><h2>마이페이지 API</h2></summary>
+<details><summary><h2>회원, 마이페이지 API</h2></summary>
 
-## 1. 해당 유저의 게시물 조회
+## 1. 회원페이지 - 다른 유저의 게시물 조회
 
 ### ✅ 요청 메서드 및 URL
 ```
-GET /posts/?userid={user_id}&page={page}&size=10
+GET /posts/user/{userId}?page={page}&size=10
 ```
 
-### 📥 요청 예시 (쿼리 파라미터)
+---
+
+### 📥 요청 예시
 ```http
-GET /posts/?userid=1&page=0&size=10
+GET /posts/user/1?page=0&size=10
 ```
+
+---
 
 ### 📤 응답 예시 (200 OK)
 ```json
 {
-  "message": "get_posts_success",
-  "data": [
+  "content": [
     {
-      "id": 101,
+      "id": 165,
       "userId": 1,
-      "username": "냔옹",
-      "profile_url": "https://example.com/image.jpg",
-      "title": "화창한 날씨",
-      "transformed_content": "기분이 좋다냥",
-      "emotion": "행복",
-      "post_type": "고양이",
-      "image_url": "https://example.com/image.jpg",
-      "like_count": 23,
-      "comment_count": 5,
-      "view_count": 102,
-      "created_at": "2025-04-15T09:00:00Z",
-      "updated_at": "2025-04-15T11:00:00Z"
+      "nickname": "MeowUser",
+      "profileImageUrl": "http://example.com/profile.jpg",
+      "transformedContent": "냐하! 내 게시글에 좋아요 눌렀는지 확인하는 용도냥! ❤️ 다들 좋아요 눌러줬으면 좋겠다옹! ✨/ᐠ ˊᗜˋマ 🐾",
+      "emotion": "happy",
+      "postType": "cat",
+      "thumbnailUrl": null,
+      "commentCount": 0,
+      "likeCount": 1,
+      "createdAt": "2025-05-09 11:04:04",
+      "updatedAt": "2025-05-09 11:04:04",
+      "liked": true,
+      "myPost": true
+    },
+    {
+      "id": 175,
+      "userId": 1,
+      "nickname": "MeowUser",
+      "profileImageUrl": "http://example.com/profile.jpg",
+      "transformedContent": "냐하! 내 게시글에 좋아요 눌렀는지 확인하는 용도냥! ❤️ 다들 좋아요 눌러줬으면 좋겠다옹! ✨/ᐠ ˊᗜˋマ 🐾",
+      "emotion": "happy",
+      "postType": "cat",
+      "thumbnailUrl": null,
+      "commentCount": 0,
+      "likeCount": 1,
+      "createdAt": "2025-05-09 11:04:04",
+      "updatedAt": "2025-05-09 11:04:04",
+      "liked": true,
+      "myPost": true
     }
-  ]
+  ],
+  "currentPage": 0,
+  "totalPages": 2,
+  "totalElements": 18,
+  "pageSize": 10,
+  "last": false
 }
 ```
 
-### 💡 목적 및 설계 근거
+---
 
-- **목적**: 사용자가 마이페이지에서 본인 또는 다른 사용자가 작성한 게시물을 조회할 수 있도록 합니다.
-- **설계 근거**: `userid`를 URL 파라미터로 받아 특정 사용자의 게시물만 조회합니다. 게시물은 페이지네이션을 통해 반환되어 무한스크롤 형식으로 표시됩니다. `page`, `size`는 페이징 처리를 위해 사용됩니다.
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
 
 ---
 
-## 2. 마이페이지 사용자 정보 상단 조회
+### ❌ 응답 예시 (401 Unauthorized)
+```json
+{
+  "statusCode": 401,
+  "message": "Authentication failed: JWT expired at 2025-05-27T05:30:33Z.",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  다른 사용자의 회원 페이지(프로필)에서 해당 사용자가 작성한 게시글만 필터링해 보여줄 수 있도록 함.
+
+- **설계 근거**:  
+  `userId`로 타겟 유저의 게시물만 조회하며, 로그인한 사용자와 비교해 `myPost` 플래그를 포함함으로써 "내 글" 여부도 함께 식별 가능. 일반 게시물 리스트와 동일한 페이징 구조를 유지해 일관된 프론트 동작 보장.
+
+
+---
+
+## 2. 회원페이지 사용자 정보 상단 조회
 
 ### ✅ 요청 메서드 및 URL
 ```
-GET /users/profile?userid={user_id}
+GET /users/profile/{userId}
 ```
 
-### 📥 요청 예시 (쿼리 파라미터)
+---
+
+### 📥 요청 예시
 ```http
-GET /users/profile?userid=1
+GET /users/profile/22
 ```
+
+---
 
 ### 📤 응답 예시 (200 OK)
 ```json
 {
   "nickname": "패션킹",
-  "animalType": "강아지",
+  "animalType": "cat",
   "profileImageUrl": "https://...",
   "postCount": 12,
   "followerCount": 103,
   "followingCount": 101,
-  "is_following": 1
+  "following": true,
+  "currentUser": true
 }
 ```
 
-### 💡 목적 및 설계 근거
+---
 
-- **목적**: 마이페이지 상단에 사용자 정보(닉네임, 동물 유형, 프로필 이미지 등)를 보여주기 위해 해당 정보를 조회합니다.
-- **설계 근거**: 사용자가 마이페이지를 조회할 때, 팔로우 여부(`is_following`)와 같은 정보도 함께 제공하여 UI 상에서 팔로우 버튼 상태를 즉시 반영할 수 있도록 합니다.
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
 
 ---
 
-## 3. 마이페이지 사용자 정보 하단 오른쪽 조회
+### 💡 목적 및 설계 근거
 
+- **목적**:  
+  회원 페이지 상단에 표시할 유저의 정보를 조회하여 프로필 요약, 팔로우 여부 등을 보여줍니다.
+
+- **설계 근거**:  
+  조회 대상 유저의 닉네임, 동물 타입, 프로필 이미지뿐 아니라 작성 게시물 수, 팔로워/팔로잉 수, `following`(팔로우 여부)와 `currentUser`(자기 페이지인지 여부) 정보를 함께 제공해 클라이언트의 조건부 UI 구성에 활용할 수 있도록 설계되었습니다.
+
+
+---
+
+## 3. 팔로잉 리스트 조회
 ### ✅ 요청 메서드 및 URL
 ```
-GET /users/events?userid={user_id}&page={page}&size=6
+GET /users/{userId}/followings?page={page}&size=20
 ```
 
-### 📥 요청 예시 (쿼리 파라미터)
+---
+
+### 📥 요청 예시
 ```http
-GET /users/events?userid=1&page=0&size=6
+GET /users/5/followings?page=0&size=20
 ```
+
+---
 
 ### 📤 응답 예시 (200 OK)
 ```json
 {
-  "message": "success",
-  "data": {
-    "page": 1,
-    "size": 10,
-    "event_posts": [
-      {
-        "id": 42,
-        "user_id": 1,
-        "rank": 1,
-        "image_url": "https://example.com/image1.jpg",
-        "like_count": 150,
-        "created_at": "2025-04-17T10:32:00Z"
-      },
-      {
-        "id": 43,
-        "user_id": 2,
-        "rank": 2,
-        "image_url": "https://example.com/image2.jpg",
-        "like_count": 120,
-        "created_at": "2025-04-16T12:15:00Z"
-      }
-    ]
-  }
+  "content": [
+    {
+      "userId": 10,
+      "nickname": "옹냥이",
+      "postType": "cat",
+      "profileImageUrl": "http://example.com/profile.jpg"
+    },
+    {
+      "userId": 10,
+      "nickname": "옹냥이",
+      "postType": "cat",
+      "profileImageUrl": "http://example.com/profile.jpg"
+    }
+  ],
+  "currentPage": 0,
+  "totalPages": 17,
+  "totalElements": 162,
+  "pageSize": 10,
+  "last": false
 }
 ```
 
-### 💡 목적 및 설계 근거
+---
 
-- **목적**: 마이페이지 하단 오른쪽에 해당 사용자의 이벤트 참여 이력을 보여주기 위해 설계되었습니다.
-- **설계 근거**: 이벤트 관련 게시물은 일반 게시물과 구분되므로 이를 별도로 조회하는 API를 제공하며, 페이지네이션을 통해 최근 이벤트부터 최신순으로 제공됩니다.
+### ❌ 응답 예시 (401 Unauthorized)
+```json
+{
+  "statusCode": 401,
+  "message": "Authentication failed: JWT expired at 2025-05-27T05:30:33Z.",
+  "data": null
+}
+```
 
 ---
 
-## 4. 팔로잉 리스트 조회
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  사용자가 팔로우한 유저 목록을 마이페이지 또는 다른 유저의 프로필에서 조회할 수 있도록 합니다.
+
+- **설계 근거**:  
+  `userId`를 기준으로 해당 사용자의 팔로잉 목록을 페이지 단위로 조회하며, `nickname`, `postType`, `profileImageUrl` 정보를 포함해 미리보기 및 이동 UI 구성에 활용합니다.
+
+---
+
+## 4. 팔로워 리스트 조회
 
 ### ✅ 요청 메서드 및 URL
 ```
-GET /users/followings
+GET /users/{userId}/followers?page={page}&size=20
 ```
 
-### 📥 요청 예시 (쿼리 파라미터 없음)
+---
+
+### 📥 요청 예시
 ```http
-GET /users/followings
+GET /users/5/followers?page=0&size=20
 ```
+
+---
 
 ### 📤 응답 예시 (200 OK)
 ```json
 {
-  "message": "follows_retrieved_successfully",
-  "data": {
-    "followings": [
-      {
-        "user_id": 10,
-        "nickname": "옹냥이",
-        "animal_type": "고양이",
-        "profile_image_url": "https://example.com/profile1.jpg"
-      },
-      {
-        "user_id": 12,
-        "nickname": "멍스타",
-        "animal_type": "강아지",
-        "profile_image_url": "https://example.com/profile2.jpg"
-      }
-    ]
-  }
+  "content": [
+    {
+      "userId": 10,
+      "nickname": "옹냥이",
+      "postType": "cat",
+      "profileImageUrl": "http://example.com/profile.jpg"
+    },
+    {
+      "userId": 10,
+      "nickname": "옹냥이",
+      "postType": "cat",
+      "profileImageUrl": "http://example.com/profile.jpg"
+    }
+  ],
+  "currentPage": 0,
+  "totalPages": 17,
+  "totalElements": 162,
+  "pageSize": 10,
+  "last": false
 }
 ```
 
-### 💡 목적 및 설계 근거
+---
 
-- **목적**: 사용자가 팔로우한 사람들의 목록을 조회하기 위해 설계되었습니다.
-- **설계 근거**: 이 API는 인증된 사용자가 팔로우한 사람들의 정보를 조회하는 데 사용되며, `user_id`는 인증된 사용자의 토큰으로 얻을 수 있습니다.
+### ❌ 응답 예시 (401 Unauthorized)
+```json
+{
+  "statusCode": 401,
+  "message": "Authentication failed: JWT expired at 2025-05-27T05:30:33Z.",
+  "data": null
+}
+```
 
 ---
 
-## 5. 팔로워 리스트 조회
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
 
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  특정 사용자를 팔로우하고 있는 유저 목록을 마이페이지 또는 다른 사용자 페이지에서 조회할 수 있도록 합니다.
+
+- **설계 근거**:  
+  `userId` 기준으로 팔로워 목록을 페이지네이션하여 조회하며, 각 유저의 `nickname`, `postType`, `profileImageUrl` 정보 포함으로 리스트 및 프로필 접근 UI 구현을 용이하게 합니다.
+
+---
+
+## 5. 팔로잉 리스트 조회
 ### ✅ 요청 메서드 및 URL
 ```
-GET /users/followers
+GET /users/{userId}/followings?page={page}&size=20
 ```
 
-### 📥 요청 예시 (쿼리 파라미터 없음)
+---
+
+### 📥 요청 예시
 ```http
-GET /users/followers
+GET /users/5/followings?page=0&size=20
 ```
+
+---
 
 ### 📤 응답 예시 (200 OK)
 ```json
 {
-  "message": "follows_retrieved_successfully",
-  "data": {
-    "followers": [
-      {
-        "user_id": 10,
-        "nickname": "옹냥이",
-        "animal_type": "고양이",
-        "profile_image_url": "https://example.com/profile1.jpg"
-      },
-      {
-        "user_id": 12,
-        "nickname": "멍스타",
-        "animal_type": "강아지",
-        "profile_image_url": "https://example.com/profile2.jpg"
-      }
-    ]
-  }
+  "content": [
+    {
+      "userId": 10,
+      "nickname": "옹냥이",
+      "postType": "cat",
+      "profileImageUrl": "http://example.com/profile.jpg"
+    },
+    {
+      "userId": 10,
+      "nickname": "옹냥이",
+      "postType": "cat",
+      "profileImageUrl": "http://example.com/profile.jpg"
+    }
+  ],
+  "currentPage": 0,
+  "totalPages": 17,
+  "totalElements": 162,
+  "pageSize": 10,
+  "last": false
 }
 ```
 
-### 💡 목적 및 설계 근거
+---
 
-- **목적**: 사용자를 팔로우한 사람들의 목록을 조회하는 API입니다.
-- **설계 근거**: 사용자의 팔로워 목록을 조회하여 프로필 페이지에 표시할 수 있도록 하며, 쿼리 파라미터는 별도로 필요하지 않습니다.
+### ❌ 응답 예시 (401 Unauthorized)
+```json
+{
+  "statusCode": 401,
+  "message": "Authentication failed: JWT expired at 2025-05-27T05:30:33Z.",
+  "data": null
+}
+```
 
 ---
 
-## 6. 회원정보 수정
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
 
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  사용자가 팔로우한 유저 목록을 마이페이지 또는 다른 유저의 프로필에서 조회할 수 있도록 합니다.
+
+- **설계 근거**:  
+  `userId`를 기준으로 해당 사용자의 팔로잉 목록을 페이지 단위로 조회하며, `nickname`, `postType`, `profileImageUrl` 정보를 포함해 미리보기 및 이동 UI 구성에 활용합니다.
+
+
+---
+
+## 6. 회원 정보수정 페이지 - 유저 정보 조회
+### ✅ 요청 메서드 및 URL
+```
+GET /users/edit-profile
+```
+
+---
+
+### 📥 요청 예시
+```http
+GET /users/edit-profile
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "nickname": "옹냥이",
+  "profileImageUrl": "http://example.com/profile.jpg",
+  "postType": "cat"
+}
+```
+
+---
+
+### ❌ 응답 예시 (401 Unauthorized)
+```json
+{
+  "statusCode": 401,
+  "message": "Authentication failed: JWT expired at 2025-05-27T05:30:33Z.",
+  "data": null
+}
+```
+
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  회원 정보 수정 페이지에서 유저의 현재 닉네임과 프로필 이미지를 미리 보여줘 편집 편의성을 제공합니다.
+
+- **설계 근거**:  
+  로그인한 사용자 본인의 정보를 조회하는 API로, `nickname`, `profileImageUrl`, `postType` 정보만 제공해 최소한의 데이터 전송과 간단한 UI 구성을 지원합니다.
+
+
+---
+
+## 7. 회원정보 수정
 ### ✅ 요청 메서드 및 URL
 ```
 PATCH /users
 ```
 
-### 📥 요청 예시 (본문)
+---
+
+### 📥 요청 예시
 ```json
 {
   "nickname": "startup",
-  "profile_image_url": "https://image.kr/img.jpg"
+  "profileImageUrl": "https://image.kr/img.jpg",
+  "postType": "cat"
 }
 ```
-
-### 📤 응답 예시 (200 OK)
-```json
-{
-  "message": "user_update_success",
-  "data": null
-}
-```
-
-### 💡 목적 및 설계 근거
-
-- **목적**: 사용자가 자신의 닉네임과 프로필 사진을 수정할 수 있도록 합니다.
-- **설계 근거**: JWT 인증을 통해 사용자만 자신의 정보를 수정할 수 있도록 보안 처리가 중요합니다. 수정할 수 있는 항목은 닉네임과 프로필 사진으로 제한되며, 수정 항목만 요청 본문에 포함됩니다.
 
 ---
 
-## 7. 닉네임 중복 확인
-
-### ✅ 요청 메서드 및 URL
-```
-GET /users/check-nickname?nickname={nickname}
-```
-
-### 📥 요청 예시
-```http
-GET /users/check-nickname?nickname=패션킹
-```
-
 ### 📤 응답 예시 (200 OK)
 ```json
+{}
+```
+
+---
+
+### ❌ 응답 예시 (401 Unauthorized)
+```json
 {
-  "message": "available_nickname",
+  "statusCode": 401,
+  "message": "Authentication failed: JWT expired at 2025-05-27T05:30:33Z.",
   "data": null
 }
 ```
-OR
+
+---
+
+### ❌ 응답 예시 (409 Conflict)
 ```json
 {
+  "statusCode": 409,
   "message": "duplicate_nickname",
   "data": null
 }
 ```
 
-### 💡 목적 및 설계 근거
+---
 
-- **목적**: 사용자가 수정하려는 닉네임이 이미 존재하는지 확인하여 중복된 닉네임을 사용하지 않도록 합니다. 이 API는 사용자 프로필에서 닉네임을 수정할 때 유용합니다.
-- **설계 근거**: 닉네임 중복 확인은 클라이언트에서 요청된 닉네임이 다른 사용자에게 이미 사용되고 있는지를 확인하기 위해 설계되었습니다. 인증된 사용자가 닉네임을 변경할 때 이를 확인하는 과정이 필요하며, 중복이 발견되면 적절한 메시지를 반환합니다. 인증되지 않은 접근을 방지하기 위해 JWT 인증이 필요합니다.
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
 
 ---
 
-## 8. 닮은 이미지 반환
+### 💡 목적 및 설계 근거
 
+- **목적**:  
+  로그인한 사용자가 닉네임, 프로필 이미지, 동물 유형(postType) 등의 회원 정보를 수정할 수 있도록 합니다.
+
+- **설계 근거**:  
+  부분 수정 가능하도록 PATCH 메서드를 사용하며, 중복 닉네임 발생 시 409 Conflict 상태로 처리해 사용자에게 명확한 피드백을 제공합니다.
+
+
+
+---
+
+## 8. 닉네임 중복 확인
 ### ✅ 요청 메서드 및 URL
 ```
-POST {AI_SERVER_URL}/image
+GET /users/check-nickname?nickname={nickname}
 ```
+
+---
 
 ### 📥 요청 예시
 ```http
-POST /image
-Content-Type: application/json
-
-{
-  "image_url": "https://image.kr/img.jpg"
-}
+GET /users/check-nickname?nickname=meowUser
 ```
+
+---
 
 ### 📤 응답 예시 (200 OK)
 ```json
+true
+```
+또는
+```json
+false
+```
+
+---
+
+### ❌ 응답 예시 (401 Unauthorized)
+```json
 {
-  "message": "user_image_success",
-  "data": [
-    "https://example.com/image1.jpg",
-    "https://image.com/meow2.jpg",
-    "https://image.com/meow3.jpg"
-  ]
+  "statusCode": 401,
+  "message": "Authentication failed: JWT expired at 2025-05-27T05:30:33Z.",
+  "data": null
 }
 ```
 
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "statusCode": 500,
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
 ### 💡 목적 및 설계 근거
 
-- **목적**: 사용자가 업로드한 프로필 이미지를 기반으로 AI가 분석하여 가장 닮은 동물 캐릭터 이미지를 반환합니다. 이를 통해 사용자에게 맞춤형 캐릭터 이미지를 제공할 수 있습니다.
-- **설계 근거**: 이 API는 프로필 이미지 URL을 서버에 전달하여 AI가 가장 닮은 이미지를 생성해 반환합니다. 이미지 URL을 전달하여 서버의 부하를 줄이고, 외부 이미지 스토리지를 활용하여 효율적인 데이터 흐름을 유지합니다. 클라이언트는 직접 이미지를 업로드하지 않고 URL만 전달합니다. 인증된 사용자가만 이 요청을 할 수 있도록 JWT 인증을 요구합니다.
+- **목적**:  
+  회원가입 또는 닉네임 변경 시 사용자가 입력한 닉네임이 이미 존재하는지 확인해 중복을 방지합니다.
+
+- **설계 근거**:  
+  간단한 boolean 응답(true/false)으로 중복 여부를 명확히 전달하며, 인증이 필요한 API로 인증 실패 시 401 상태 반환합니다.
+
+
+---
 
 </details>
 
