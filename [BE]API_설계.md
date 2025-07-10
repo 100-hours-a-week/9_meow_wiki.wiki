@@ -1160,7 +1160,7 @@ POST /posts/{post_id}/postlikes
 --- 
 </details>
 
-<details><summary><h2>이벤트 게시물 API</h2></summary>
+<details><summary><h2>이벤트 기능 API</h2></summary>
 
 
 ## 1. 이벤트 상태 조회 
