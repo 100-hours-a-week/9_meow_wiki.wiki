@@ -2185,215 +2185,274 @@ false
 
 <details><summary><h2>채팅 API</h2></summary>
 
-## 1. 채팅 입력
+## 1. 채팅방 정보 조회
 
 ### ✅ 요청 메서드 및 URL
 ```
-POST /chats/{chatroom_id}
+GET /chat/chatrooms
 ```
+
+---
 
 ### 📥 요청 예시
 ```http
-POST /chats/12345
-Content-Type: application/json
-
-{
-  "animal_type": "고양이",
-  "content": "졸리다냥"
-}
+GET /chat/chatrooms
 ```
+
+---
 
 ### 📤 응답 예시 (200 OK)
 ```json
 {
-  "message": "chat_post_success",
+  "id": 1,
+  "title": "동물톡톡"
+}
+```
+
+---
+
+### ❌ 응답 예시 (401 Unauthorized)
+```json
+{
+  "statusCode": 401,
+  "message": "Authentication failed: JWT expired at 2025-05-27T05:30:33Z.",
   "data": null
 }
 ```
 
-### 💡 목적 및 설계 근거
-
-- **목적**: 특정 채팅방에 메시지를 전송합니다. 사용자는 `animal_type`과 `content`를 전달하여 채팅을 생성할 수 있습니다. 이 API는 실시간 채팅 시스템에서 채팅 메시지를 전송하는 역할을 합니다.
-- **설계 근거**: `/chats/{chatroom_id}` 형식의 계층적 URI를 사용하여 리소스의 소속 관계를 명확하게 표현하고 있습니다. 채팅 메시지 생성은 POST 메서드를 사용하며, 사용자 인증을 위해 JWT 토큰을 통해 인증된 사용자만 메시지를 보낼 수 있습니다.
-
 ---
 
-## 2. 채팅 말투 변환
-
-### ✅ 요청 메서드 및 URL
-```
-POST {AI_SERVER_URL}/generate/chat
-```
-
-### 📥 요청 예시
-```http
-POST /generate/chat
-Content-Type: application/json
-
-{
-  "text": "수업 지금 끝났다! 지금 뭐하고 있어??!",
-  "animal": "고양이"
-}
-```
-
-### 📤 응답 예시 (200 OK)
+### ❌ 응답 예시 (500 Internal Server Error)
 ```json
 {
-  "message": "chat_transform_success",
-  "data": {
-    "content": "수업 지금 끝났댜옹! 냥! 지금 뭐하고 있냐옹??"
-  }
-}
-```
-
-### 💡 목적 및 설계 근거
-
-- **목적**: 사용자가 입력한 일반적인 문장을 동물에 맞는 말투로 변환합니다. 이 기능은 주로 채팅에서 사용할 수 있는 특화된 기능으로, 캐릭터화된 대화의 느낌을 전달하기 위해 사용됩니다.
-- **설계 근거**: `generate/chat`와 같은 생성 목적의 URI 구조를 사용하고, AI 서버에서 말투 변환을 처리하도록 설계했습니다. 이를 통해 사용자는 자신의 문장을 원하는 동물의 말투로 쉽게 변환할 수 있습니다. 서버 부하를 줄이고 성능을 높이기 위해 별도의 AI 서버를 활용합니다.
-
----
-
-## 3. 채팅방 입장
-
-### ✅ 요청 메서드 및 URL
-```
-POST /chats/participants
-```
-
-### 📥 요청 예시
-```http
-POST /chats/participants
-```
-
-### 📤 응답 예시 (200 OK)
-```json
-{
-  "message": "입장 성공",
-  "data": {
-    "activeUserCount": 14
-  }
-}
-```
-
-### 📤 응답 예시 (403 Forbidden - 채팅방이 가득 찼을 때)
-```json
-{
-  "message": "chatroom_full",
-  "data": {
-    "activeUserCount": 20
-  }
-}
-```
-
-### 💡 목적 및 설계 근거
-
-- **목적**: 사용자가 채팅방에 입장할 수 있도록 처리합니다. 채팅방의 최대 인원 수는 20명으로 설정되어 있으며, 이를 초과할 경우 입장이 거부됩니다.
-- **설계 근거**: 채팅방 입장은 비관적 락을 사용하여 동시성 문제를 방지하고, 여러 사용자가 동시에 입장 요청을 보내더라도 정확하게 `activeUserCount`를 갱신할 수 있도록 합니다. AI 서버 성능에 영향을 미칠 수 있기 때문에 최대 인원 수를 제한하였으며, 추후 AI 성능 향상에 따라 제한이 조정될 수 있습니다.
-
----
-
-## 4. 채팅방 퇴장
-
-### ✅ 요청 메서드 및 URL
-```
-DELETE /chats/participants
-```
-
-### 📥 요청 예시
-```http
-DELETE /chats/participants
-```
-
-### 📤 응답 예시 (200 OK)
-```json
-{
-  "message": "chatroom_exit_success",
+  "statusCode": 500,
+  "message": "internal_server_error",
   "data": null
 }
 ```
 
+---
+
 ### 💡 목적 및 설계 근거
 
-- **목적**: 사용자가 채팅방에서 퇴장할 때, 채팅방 인원 수를 갱신하는 역할을 합니다.
-- **설계 근거**: 퇴장 시 비관적 락을 사용하여 동시성 문제를 방지하고, 정확하게 사용자 수를 갱신합니다. 퇴장한 후에는 채팅방 인원 수가 1명 감소하며, 이를 실시간으로 반영합니다.
+- **목적**:  
+  채팅방 페이지 진입 시 필요한 채팅방 식별자(`id`)와 사용자에게 표시할 채팅방 이름(`title`) 정보를 제공합니다.
+
+- **설계 근거**:  
+  채팅방 관련 기능(메시지 전송, 채팅 내역 조회 등)에서 공통으로 참조할 수 있도록 채팅방 메타 정보를 단일 API로 제공하며, 인증이 필요한 보호된 리소스로 설계됩니다.
 
 ---
-</details>
 
-<details><summary><h2>알림 기능 및 배너 API</h2></summary>
-
-## 1. 알림 조회
-
+## 2. 채팅방 메세지 조회
 ### ✅ 요청 메서드 및 URL
 ```
-GET /notifications
+GET /chat/{chatroomId}?page={page}&size=10
 ```
+
+---
 
 ### 📥 요청 예시
 ```http
-GET /notifications
-Authorization: Bearer {token}
+GET /chat/1?page=0&size=10
 ```
+
+---
 
 ### 📤 응답 예시 (200 OK)
 ```json
 {
-  "message": "notifications_success",
-  "data": [
+  "content": [
     {
-      "content": "냥옹님이 회원님의 게시글에 좋아요를 눌렀습니다.", "type": "post", "number" :1, "sender_id":1
-
-    },
-    {
-      "content": "꼬끼오님이 회원님의 게시글에 댓글을 달았습니다." , "type": "post", "number" :2, "sender_id":1
-
+      "chatroomId": 1,
+      "senderId": "5",
+      "senderNickname": "수정된 냥냥이",
+      "senderProfileImage": "",
+      "animalType": "cat",
+      "message": "졸리다냥",
+      "timestamp": "2025-07-03T14:45:00"
     }
-  ]
+  ],
+  "currentPage": 0,
+  "totalPages": 1,
+  "totalElements": 1,
+  "pageSize": 10,
+  "isLast": true
 }
 ```
-
-### 💡 목적 및 설계 근거
-
-- **목적**: 사용자가 받은 알림을 조회할 수 있도록 하는 기능입니다. 알림은 주로 좋아요, 댓글, 팔로우 등의 이벤트로 발생하며, 이를 사용자가 쉽게 조회할 수 있도록 합니다.
-- **설계 근거**: 이 API는 사용자의 개인화된 데이터를 기반으로 하므로, 요청은 반드시 사용자 인증을 거쳐야 합니다. 인증은 JWT 토큰을 통해 이루어지며, 요청 헤더에 포함된 토큰을 통해 사용자를 인증합니다. GET 메서드를 사용하여 데이터를 조회하는 방식으로 구현되었습니다.
 
 ---
 
-## 2. 배너 조회
+### 💡 목적 및 설계 근거
 
-### ✅ 요청 메서드 및 URL
+- **목적**:  
+  채팅방 진입 시 기존 대화 내용을 불러와 사용자 간의 이전 메시지를 확인할 수 있도록 합니다.
+
+- **설계 근거**:  
+  페이지네이션(`page`, `size`)을 활용해 무한 스크롤 또는 과거 메시지 조회에 최적화되도록 설계되었으며, 각 메시지는 전송자 정보와 시간 정보를 포함하여 UI 구성에 필요한 요소를 제공합니다.
+
+
+
+---
+
+## 3. WebSocket 연결
+
+### ✅ 연결 엔드포인트
 ```
-GET /banners
+WebSocket 연결: {server-domain}/ws/chat
 ```
 
-### 📥 요청 예시
-```http
-GET /banners
-```
+---
 
-### 📤 응답 예시 (200 OK)
-```json
-{
-  "message": "active_banners_retrieved",
-  "data": [
-    {
-      "id": 1,
-      "start_time": "2025-04-15T09:00:00Z",
-      "end_time": "2025-04-20T09:00:00Z",
-      "content": "지금은 제 1차 미스코리냥 신청기간입니다!",
-      "image_url": "https://example.com/image.jpg"
-    }
-  ]
-}
-```
+### 📥 연결 요청 시 요구사항
+- **헤더 필수**: `Authorization: Bearer {access_token}`
+- **인증 방식**:  
+  WebSocket 핸드셰이크 과정에서 **Interceptor**가 JWT를 검증하여  
+  인증된 사용자 ID를 **WebSocket 세션에 저장**합니다.
+- **연결 후**:  
+  이후 채팅 메시지를 보낼 때마다 별도로 JWT를 포함할 필요 없음
+
+---
+
 
 ### 💡 목적 및 설계 근거
 
-- **목적**: 현재 유효한 배너를 클라이언트에 전달하기 위한 API입니다. 클라이언트는 배너 정보를 요청하여 현재 활성화된 배너만 받아오며, 이를 사용자에게 표시합니다.
-- **설계 근거**: 배너는 특정 시간 동안만 유효하므로, 서버는 현재 시각이 배너의 `start_time`과 `end_time` 사이에 있는지 확인하고 유효한 배너만 반환합니다. 배너 정보를 클라이언트에 전달하기 위해 GET 메서드를 사용하여 데이터를 조회합니다.
+- **목적**:  
+  채팅방 진입 시 WebSocket을 통해 서버와의 실시간 연결을 맺고,  
+  이후 사용자 인증된 상태로 메시지를 송수신할 수 있도록 합니다.
 
+- **설계 근거**:  
+  최초 연결 시에만 JWT 인증을 수행하고 세션에 사용자 정보를 저장하여,  
+  이후 메시지 송수신 시에는 별도 인증이 필요 없도록 처리하여 효율성 및 보안을 동시에 확보합니다.
+
+---
+
+## 4. 메시지 전송 (STOMP)
+### ✅ 메시지 전송 (STOMP)
+```
+SEND /pub/chat.send
+```
+
+---
+
+### 📥 전송 메시지 예시
+```json
+{
+  "chatroomId": 1,
+  "animalType": "cat",
+  "message": "졸리다"
+}
+```
+
+---
+
+### 📤 수신 채널
+```
+SUBSCRIBE /sub/chat/room/{chatroomId}
+```
+
+---
+
+### 💬 메시지 설명
+
+- **chatroomId**: 메시지를 보낼 채팅방 ID (예: 1)
+- **animalType**: 사용자의 동물 유형  
+  _(예: `"cat"`, `"dog"`, `"hamster"` — 기타는 추후 확장 예정)_
+- **message**: 실제 전송할 채팅 메시지 텍스트
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  사용자가 WebSocket 연결 이후 특정 채팅방에 메시지를 전송할 수 있도록 합니다.
+
+- **설계 근거**:  
+  STOMP 프로토콜 기반으로 `SEND` 명령어를 통해 메시지를 `/pub/chat.send`로 발행하면,  
+  서버는 해당 `chatroomId`에 대응하는 구독 채널(`/sub/chat/room/{chatroomId}`)로 메시지를 브로드캐스트합니다.
+
+> 📌 메시지 전송 시 JWT는 필요하지 않습니다.  
+> WebSocket 연결 시 인증된 사용자 정보가 세션에 저장되어 있기 때문입니다.
+---
+## 5. 메시지 수신 (STOMP)
+### ✅ 메시지 수신 (STOMP)
+```
+SUBSCRIBE /sub/chatroom.{chatroomId}
+```
+
+---
+
+### 📥 구독 예시
+```http
+SUBSCRIBE /sub/chatroom.1
+```
+
+---
+
+### 📤 수신 메시지 포맷
+```json
+{
+  "chatroomId": 1,
+  "senderId": "5",
+  "senderNickname": "수정된 냥냥이",
+  "senderProfileImage": "",
+  "animalType": "cat",
+  "message": "졸리다냥",
+  "timestamp": "2025-07-03T14:45:00"
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  채팅방에 참여한 사용자가 실시간으로 메시지를 수신받아 화면에 표시할 수 있도록 합니다.
+
+- **설계 근거**:  
+  사용자는 채팅방 진입 시 해당 채널(`/sub/chatroom.{chatroomId}`)을 구독함으로써,  
+  동일 채팅방의 메시지를 실시간으로 받아볼 수 있습니다.
+
+> ⚠️ 서버는 `SEND /pub/chat.send`로부터 수신된 메시지를 이 채널로 **broadcast**합니다.
+
+
+---
+## 6. 채팅방 인원 수신 (STOMP)
+### ✅ 메시지 수신 (STOMP)
+```
+SUBSCRIBE /sub/chatroom.{chatroomId}.participants
+```
+
+---
+
+### 📥 구독 예시
+```http
+SUBSCRIBE /sub/chatroom.1.participants
+```
+
+---
+
+### 📤 수신 메시지 예시
+```json
+{
+  "chatroomId": 1,
+  "participantCount": 17
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  채팅방에 현재 접속 중인 실시간 참여자 수를 사용자에게 표시합니다.
+
+- **설계 근거**:  
+  채팅방 페이지 진입 시 해당 채널(`/sub/chatroom.{chatroomId}.participants`)을 구독하면,  
+  입장/퇴장 시 자동으로 인원 수 업데이트를 실시간으로 받아볼 수 있습니다.
+
+> 💡 이 정보는 화면 상단 또는 UI 요소에 **"현재 참여 중인 인원 수"**를 표시하는 데 사용됩니다.
+
+---
 </details>
-
-
 
 
