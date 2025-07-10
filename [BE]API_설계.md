@@ -161,45 +161,36 @@ POST /event-posts/{eventPostId}/likes
 
 <details><summary><h2>로그인 및 회원가입 API</h2></summary>
 
-**회원가입 API**
+## 1. 회원가입
+### ✅ 요청 메서드 및 URL
+```
+POST /users
+```
 
-- **URL**: `/users`
-- **Method**: `POST`
+---
 
-#### ✅ 요청 예시
+### 📥 요청 예시 (JSON)
 ```json
 {
-  "email": "test@startupcode.kr",
-  "password": "test1234",
+  "kakaoId": "1234123413",
   "nickname": "startup",
-  "animal_type": "cat",
-  "profile_image_url": "https://image.kr/img.jpg"
+  "animalType": "cat",
+  "profileImage": ""
 }
 ```
 
-#### 📥 요청 파라미터
+---
 
-| 필드명              | 타입     | 필수 | 설명                     |
-|---------------------|----------|------|--------------------------|
-| email               | String   | ✅   | 사용자 이메일             |
-| password            | String   | ✅   | 비밀번호                  |
-| nickname            | String   | ✅   | 닉네임                    |
-| animal_type         | String   | ✅   | 동물 타입                 |
-| profile_image_url   | String   | ❌   | 프로필 이미지 URL         |
-
-#### 📤 응답 예시
-
-- **201 Created**
+### 📤 응답 예시 (200 Created)
 ```json
 {
-  "message": "register_success",
-  "data": {
-    "user_id": 1
-  }
+  "userId": 1234567875
 }
 ```
 
-- **400 Bad Request**
+---
+
+### ❌ 응답 예시 (400 Bad Request)
 ```json
 {
   "message": "invalid_request",
@@ -207,7 +198,9 @@ POST /event-posts/{eventPostId}/likes
 }
 ```
 
-- **409 Conflict**
+---
+
+### ❌ 응답 예시 (409 Conflict)
 ```json
 {
   "message": "duplicate_nickname",
@@ -215,7 +208,9 @@ POST /event-posts/{eventPostId}/likes
 }
 ```
 
-- **500 Internal Server Error**
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
 ```json
 {
   "message": "internal_server_error",
@@ -223,87 +218,286 @@ POST /event-posts/{eventPostId}/likes
 }
 ```
 
-#### 목적과 설계근거
-이 API는 신규 사용자가 시스템에 가입할 수 있도록 합니다. 사용자 이메일, 비밀번호, 닉네임, 동물 타입을 필수로 받고, 프로필 이미지 URL을 선택적으로 받을 수 있습니다. 이메일과 비밀번호는 기본적인 사용자 인증 정보를 제공하며, 닉네임과 동물 타입은 사용자 프로필을 구체화하는 데 사용됩니다. 프로필 이미지는 사용자가 선택할 수 있는 항목으로, 기본적인 프로필 설정을 마친 후 사용자에게 더 개인적인 경험을 제공하기 위한 부분입니다.
+---
 
-**카카오 로그인 - 인가 URL 요청**
+### 💡 목적 및 설계 근거
 
-- **URL**: `/auth/url`
-- **Method**: `GET`
+- **목적**:  
+  카카오 소셜 로그인 후 최초 회원가입 시 사용자 정보를 등록합니다.
 
-#### ✅ 응답 예시
+- **설계 근거**:  
+  - `kakaoId`, `nickname`, `animalType`은 필수 항목으로 유효성 검증을 합니다.  
+  - 닉네임 중복 시 409 Conflict를 반환하여 사용자에게 명확한 피드백을 제공합니다.  
+  - 선택 필드인 `profileImage`는 사용자가 프로필 이미지를 설정할 경우 사용됩니다.
+ 
+
+---
+## 2.카카오 로그인 - 인가 URL 생성
+### ✅ 요청 메서드 및 URL
+```
+GET /auth/url
+```
+
+---
+
+### 📥 요청 예시
+```http
+GET /auth/url
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
 ```text
 https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=${REST_API_KEY}&redirect_uri=${REDIRECT_URI}
 ```
 
-#### 목적과 설계근거
-이 API는 카카오 OAuth 로그인 플로우에서 인가 요청 URL을 프론트가 직접 만들지 않고 백엔드에서 생성하여 전달함으로써, 클라이언트에 중요한 설정 값(예: REST API KEY, 리다이렉트 URI 등)이 노출되지 않도록 보호할 수 있습니다.
+---
+
+### ❌ 응답 예시 (500 Internal Server Error)
+```json
+{
+  "message": "internal_server_error",
+  "data": null
+}
+```
 
 ---
 
-**카카오 로그인 - 사용자 인증 요청 (Redirect)**
+### 💡 목적 및 설계 근거
 
-- **URL**: 
-```
-https://kauth.kakao.com/oauth/authorize
-?response_type=code
-&client_id=${REST_API_KEY}
-&redirect_uri=${REDIRECT_URI}
-```
-- **Method**: `GET`
+- **목적**:  
+  프론트엔드에서 카카오 로그인 인가(authorization) 요청을 시작할 수 있도록  
+  카카오 OAuth 인가 URL을 제공합니다.
 
-#### 📤 응답 예시 (302 Redirect)
-```text
+- **설계 근거**:  
+  클라이언트는 이 URL을 통해 카카오 로그인 페이지로 리다이렉션되어  
+  인증 코드(authorization code)를 획득하며, 이후 백엔드로 전달해 토큰 발급 절차를 진행합니다.
+
+---
+
+## 3. 카카오 로그인 - 사용자 인증 요청 (Redirect)
+### ✅ 요청 메서드 및 URL
+```
+GET https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=faf26a5a6001ba7f6b3cd14f9fbc1d26&redirect_uri=${REDIRECT_URI}
+```
+
+---
+
+### 📥 요청 설명
+- 사용자가 카카오 로그인 창을 통해 로그인 시도
+- 로그인 성공 시 `redirect_uri`로 인가 코드(`code`)를 전달받음
+- 현재 기본 `redirect_uri`:  
+  ```
+  http://localhost:5173/redirect
+  ```
+- 필요시 변경 가능
+
+---
+
+### 📤 응답 예시 (302 Found, 리다이렉트)
+```
+HTTP/1.1 302 Found
+Content-Length: 0
 Location: ${REDIRECT_URI}?code=${AUTHORIZE_CODE}
 ```
 
-#### 💡 목적
-사용자가 카카오 계정을 통해 로그인할 수 있도록 카카오 인증 페이지로 리다이렉트하는 기능을 합니다. 인증이 완료되면, 카카오는 인가 코드 (Authorization Code)를 애플리케이션의 redirect_uri로 전달합니다. 이는 이후 액세스 토큰 발급 요청의 기반이 되며, OAuth 2.0 인증 플로우 중 첫 번째 단계에 해당합니다.
-
 ---
 
-**카카오 로그인 - 토큰 요청**
-
-- **URL**: `https://kauth.kakao.com/oauth/token`
-- **Method**: `POST`
-
-#### ✅ 요청 예시 (x-www-form-urlencoded)
-```json
-{
-  "grant_type": "authorization_code",
-  "client_id": "clientId",
-  "code": "code"
-}
-```
-
-#### 📤 응답 예시 (200 OK)
-```json
-{
-  "token_type": "bearer",
-  "access_token": "${ACCESS_TOKEN}",
-  "expires_in": 43199,
-  "refresh_token": "${REFRESH_TOKEN}",
-  "refresh_token_expires_in": 5184000
-}
-```
-
-- **400 Bad Request**
+### ❌ 에러 응답 예시
+- 400 Bad Request  
 ```json
 { "error": "invalid_request" }
 ```
-
-- **401 Unauthorized**
+- 401 Unauthorized  
 ```json
 { "error": "unauthorized_client" }
 ```
-
-- **500 Internal Server Error**
+- 500 Internal Server Error  
 ```json
 { "error": "server_error" }
 ```
 
-#### 목적과 설계근거
-이 API는 카카오 로그인 요청을 통해 전달받은 인가 코드를 이용하여, 액세스 토큰 및 리프레시 토큰을 발급받기 위한 목적입니다. OAuth 2.0 표준 프로세스의 2단계에 해당하며, 인가 코드를 액세스 토큰으로 교환하는 흐름입니다. `grant_type`은 고정적으로 `"authorization_code"`를 사용하며, `client_id`는 카카오 디벨로퍼스에서 발급받은 REST API 키입니다.
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  카카오 OAuth 인가 요청을 통해 사용자로부터 인증 권한을 획득하고,  
+  인가 코드를 받아 이후 토큰 교환 과정으로 진행하기 위함입니다.
+
+- **설계 근거**:  
+  OAuth 2.0 인가 코드 그랜트 방식에 따른 표준 로그인 플로우이며,  
+  인가 코드는 클라이언트가 아닌 서버에서 안전하게 처리하도록 설계되어 있습니다.
+
+
+---
+## 4. 카카오 토큰 요청 (Callback)
+### ✅ 요청 메서드 및 URL
+```
+GET /auth/kakao/callback?code={code}
+```
+
+---
+
+### 📥 요청 예시 (Query Parameter)
+```
+GET /auth/kakao/callback?code=AUTHORIZATION_CODE
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "kakaoId": 123456,
+  "is_member": true
+}
+```
+
+---
+
+### ❌ 에러 응답 예시
+
+- 400 Bad Request  
+```json
+{ "error": "invalid_request" }
+```
+
+- 401 Unauthorized  
+```json
+{ "error": "unauthorized_client" }
+```
+
+- 500 Internal Server Error  
+```json
+{ "error": "server_error" }
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  카카오 로그인 인가 코드(`code`)를 이용해 카카오로부터 액세스 토큰을 요청하고,  
+  이를 통해 사용자의 `kakaoId`를 획득하며, 회원가입 여부를 확인합니다.
+
+- **설계 근거**:  
+  OAuth 2.0 인가 코드 흐름에 따라 인가 코드를 토큰으로 교환하며,  
+  회원 여부에 따라 신규 가입 또는 로그인 처리를 진행합니다.
+
+
+---
+## 5. 로그인
+### ✅ 요청 메서드 및 URL
+```
+POST /auth/login
+```
+
+---
+
+### 📥 요청 예시 (JSON)
+```json
+{
+  "kakaoId": 123456
+}
+```
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIzIiwiaWF0IjoxNzQ2NjEwOTU1LCJleHAiOjE3NDY2MTE4NTV9.mXW3pS"
+}
+```
+
+- 응답 헤더에는 `Set-Cookie` 형식으로 **refreshToken**이 포함되어 전달됩니다.
+
+---
+
+### ❌ 에러 응답 예시
+
+- 400 Bad Request  
+```json
+{ "error": "invalid_request" }
+```
+
+- 401 Unauthorized  
+```json
+{ "error": "unauthorized_client" }
+```
+
+- 500 Internal Server Error  
+```json
+{ "error": "server_error" }
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  카카오 ID를 기반으로 자체 JWT 액세스 토큰을 발급하여 인증 및 세션 관리를 수행합니다.
+
+- **설계 근거**:  
+  자체 발급한 JWT 액세스 토큰은 API 요청 시 인증 수단으로 사용되고,  
+  refreshToken은 쿠키로 전달하여 클라이언트가 토큰 갱신을 할 수 있도록 합니다.
+
+
+---
+## 6. Access 토큰 재발급
+### ✅ 요청 메서드 및 URL
+```
+POST /auth/refresh
+```
+
+---
+
+### 📥 요청 설명
+- 클라이언트는 HttpOnly 쿠키에 담긴 `refreshToken`을 함께 전송합니다.
+- 서버는 해당 `refreshToken`을 검증 후, 유효하면 새로운 `accessToken`을 발급합니다.
+
+---
+
+### 📤 응답 예시 (200 OK)
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIzIiwiaWF0IjoxNzQ2NjEwOTU1LCJleHAiOjE3NDY2MTE4NTV9.mXW3pS"
+}
+```
+
+---
+
+### ❌ 에러 응답 예시
+
+- 401 Unauthorized (쿠키에 Refresh Token이 없을 경우)
+```json
+{
+  "message": "Refresh Token이 쿠키에 없습니다"
+}
+```
+
+- 401 Unauthorized (유효하지 않은 Refresh Token)
+```json
+{
+  "message": "유효하지 않은 Refresh Token"
+}
+```
+
+---
+
+### 💡 목적 및 설계 근거
+
+- **목적**:  
+  클라이언트가 만료된 Access Token 대신 Refresh Token으로 새로운 Access Token을 안전하게 재발급 받을 수 있도록 합니다.
+
+- **설계 근거**:  
+  Refresh Token을 HttpOnly 쿠키로 관리하여 XSS 공격을 방지하며,  
+  토큰 재발급 요청 시 토큰의 유효성을 반드시 검증하여 보안을 강화합니다.
+
+
+---
 </details>
 
 <details><summary><h2>게시글 API</h2></summary>
