@@ -1,6 +1,6 @@
 # 프론트엔드 기술 스택 선정과 그 이유
 > 미야옹 서비스의 프론트엔드 기술 스택 선정과 그 이유입니다.<br/>
-> [👉🏻자세한 내용 확인하러 가기(노션)!](https://jessiesaying.notion.site/ver-2-1db2494b69ef80729e41d44540cccaee?pvs=4)
+> [👉🏻자세한 내용 확인하러 가기(노션)!](https://www.notion.so/jessiesaying/2302494b69ef80bca306e2366a57d21d?source=copy_link)
 
 ## JS vs. TS
 > ✅ [TypeScript 5.8.3](https://www.typescriptlang.org/)
@@ -41,8 +41,7 @@
 </details>
 
 ## 프레임워크
-> MVP : ✅ [React 19.1.0](https://ko.legacy.reactjs.org/) <br/>
-> ver.2 이후 : ✅ [React 19.1.0](https://ko.legacy.reactjs.org/) + [Next.js 15.3.0](https://nextjs.org/)
+> ✅ [React 19.1.0](https://ko.legacy.reactjs.org/)
 
 ### 비교
 
@@ -65,7 +64,7 @@
 - **MVP → 2차배포 → 3차 배포 → 4차 배포로 진행되는 프로젝트**
     - 처음엔 매우 작은 형태에서 시작하여 점점 확장되는 프로젝트의 특성상, 초기에는 React로 빠르게 개발하고 규모가 커지면서 NextJS로 마이그레이션 하는 것을 고려
     - 특히 NextJS는 기본적으로 React에 기반을 두고 있기 때문에 마이그레이션 자체는 큰 무리가 없을 것으로 판단
-    - 또한 React와 Vite(빌드 툴)를 함께 사용했을 때 빠른 개발이 가능하다는 장점이 있어, <br/>MVP 단계에서는 `React + Vite`로 빠르게 개발하고, ver.2부터 `Next.js`를 활용하여 SEO/SSR의 장점을 경험해보고자 함
+    - 또한 React와 Vite(빌드 툴)를 함께 사용했을 때 빠른 개발이 가능하다는 장점이 있어, <br/>특히 MVP 단계에서는 `React + Vite`로 빠르게 개발할 수 있을 것으로 기대합니다.
 
 ### React 선정 이유
 - **컴포넌트 기반 개발**
@@ -107,62 +106,6 @@
 </div>
 </details>
 
-### Next.js 선정 이유
-- **폴더 구조 기반 라우팅**
-    - 개발하기 편함
-- **SSR / SEO**
-    
-    - Next.js는 SSR을 기본적으로 지원하여 **모든 페이지를 사전 렌더링**함 
-    - 서버에서 각 페이지에서 HTML을 미리 생성해서 클라이언트로 전송해주기 때문에 **SEO에 유리**    
-    - 커뮤니티 서비스의 특성상 검색엔진에 자주 노출될 수록 사용자 유입이 빠르기 때문에 Next.js를 선택
-    
-- **Image 최적화**
-    
-    - Next.js에서는 Image 최적화를 도와줌
-    - 기본 제공하는 `<Image>` 태그를 잘 활용하면 이미지 로드시의 부하를 줄이고 빠르게 사용자에게 보여줄 수 있음
-    - 우리 서비스는 게시글에 이미지를 올릴 수 있고, 추후에는 미스코리냥 대회를 통해 사진 기반의 대회를 기획중이기 때문에 Image 최적화는 상당히 매력적인 장점
-        <details>
-        <summary>최적화 방식</summary>
-        <div markdown="1">
-
-        - webp 형식으로 변환 (config에서 avif 형식도 설정할 수 있음) ⇒ 사이즈가 작아서 전달 속도가 빠름
-        - lazy loading
-        - 반응형 이미지 리사이징 자동 지원
-        - 이미지 캐싱 지원
-
-        </div>
-        </details>
-
-- **React 기반 ⇒ 컴포넌트의 장점 활용 가능**
-    
-    - Next.js는 위의 장점들 외에도 React를 기반으로 한다는 아주 큰 장점이 존재
-    - React처럼 컴포넌트를 활용하여 재사용함으로 효율성을 높일 수 있고, React와 결합하는 tanstack-query, 스타일 라이브러리 등의 라이브러리와도 유연하게 결합
-    - 이미 거대해진 React의 생태계를 활용하면서 추가로 코드 스플리팅, SEO, 이미지 최적화 등의 장점까지 누릴 수 있기 때문에 Next.js 프레임워크를 사용하기로 결정
-
-<details>
-<summary>버전 선정 이유</summary>
-<div markdown="1">
-
-- Image 최적화 과정에서 Hydration 불필요 (13버전 이후)
-    - 기존에는 `next/image`의 `<Image>`가 lazy loading 될 때 intersection observer를 사용하여 구현되어 있었음
-    - 13버전 이후로는 img 태그의 기본 property인 loading으로 구현 방법을 변경하여 JS 사용량이 줄어들어 hydration이 불필요해짐
-- React 19와 호환
-- 데이터 요청이 필요없는 컴포넌트를 비동기로 처리 ⇒ 초기 로드 속도를 높임
-- 기본 캐싱 설정 해제 됨
-    - GET 요청 및 클라이언트 내비게이션의 기본 캐싱 설정이 해제되었습니다. Tanstack Query같은 라이브러리의 캐싱 기능과 중복되지 않음!
-- [`<Form>` 컴포넌트](https://nextjs.org/blog/next-15#form-component)
-    - form 요소를 확장한 최적화 컴포넌트로, 제출 경로를 프리패칭 하고 제출 데이터를 쿼리 스트링으로 보존 <br/>
-    회원가입/마이프로필 편집에서 활용해 볼 수 있을 듯
-- Turbopack Dev 안정화
-    - 매우 빠른 개발 환경과 반응 속도를 지원하는 Turbopack이 안정화됨<br/>
-    vite → webpack으로 넘어가면서 발생할 역체감을 해결해 줄 수도 있겠다는 기대
-- 정적 라우트 표시기
-    - 개발 중에 경로가 사전 렌더링 되는지 여부를 화면에 표시해줌. 이를 통해 SSR 이 잘 동작하는지 확인 가능
-
-</div>
-</details>
-
-
 ## 스타일 라이브러리
 > ✅ [tailwindCSS 4.0](https://tailwindcss.com/)
 
@@ -174,13 +117,8 @@
 | 단점 | - 전역 클래스 충돌 가능성 있음 (CSS Modules 쓰면 방지 가능)<br/>- 동적 스타일 적용이 번거롭고 JS와 연결 불편<br/>- 컴포넌트 기반 구조에선 코드 분산으로 관리 어려움 | - JS 런타임에 스타일을 생성 → **성능 이슈** 가능<br/>- **초기 세팅이 필요함** (Next.js에선 Babel 플러그인 설정 등) | - **HTML에 className이 길어짐**<br/>→ `<div class="flex items-center justify-between text-gray-700 text-sm">`<br/>- **스타일 커스터마이징은 설정 파일에서** 따로 해야 함<br/>- **로직 기반 조건부 스타일링**은 직접 class 조작해야 해서 JS 코드가 지저분해질 수 있음 |
 
 ### 선정 이유
-- **SSR의 장점을 해치지 않음**
-    - CSS-in-JS의 경우, 해당 컴포넌트들은 **클라이언트 컴포넌트**로 설정해줘야 함
-    - 규모가 커질 수록 `"use client"`를 남발하게 되고, 점점 Next.js를 쓴 의미가 퇴색되는 경험을 해봄
-    - tailwind CSS는 정적 CSS를 사전에 동적으로 빌드해서 제공하기 때문에 Next.js와 궁합이 좋음
 - **검증된 성능**
-    - Next.js 프레임워크에서 권장하는 만큼, 많은 개발자들이 Next.js + tailwindCSS의 조합을 사용하면서 어느정도 검증 되었다고 생각함
-    - 특히 빌드 과정에서 Purge 기능으로 최적화를 해주기 때문에, 실제 사용된 클래스만 남기니까 렌더링 속도도 빠르고 최적화가 잘됨
+    - 많은 개발자들이 tailwindCSS를 사용하면서 어느정도 검증 되었다고 생각함
 - **디자인의 일관성**
     - tailwindCSS에서 기본 제공해주는 디자인 시스템을 활용하면 디자인이 어느 정도 일관성을 갖출 수 있을 것으로 예상됨
     - 또한 디자인에 대한 고민 할 시간을 줄이고 비즈니스 로직과 성능 최적화에 더 신경 쓸 수 있을 것임
@@ -297,8 +235,7 @@
     다양한 플러그인을 지원하여 개발 속도를 더욱 높여 줍니다.
 
 ## 빌드 툴
-> MVP : ✅ [Vite 6.3.1](https://ko.vite.dev/)<br/>
-> ver.2 이후 : ✅ [Webpack](https://webpack.kr/) or [Turbopack](https://nextjs-ko.org/docs/architecture/turbopack)
+> ✅ [Vite 6.3.1](https://ko.vite.dev/)
 
 ### 비교
 |  | Webpack | Turbopack | Vite |
