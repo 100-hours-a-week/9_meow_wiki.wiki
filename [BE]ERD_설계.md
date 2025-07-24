@@ -1,8 +1,6 @@
 
 
 
-- 노션: https://www.notion.so/adapterz/1-1d7394a48061807fb553e96dd7d5bcac
-- 링크 : https://www.erdcloud.com/d/bRrk5pWa6mXQC9JM2
 
 # 테이블 정의서
 
